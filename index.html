@@ -1,0 +1,4296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تطبيق إدارة الصف</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-line: #bfdbfe;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-line: #bbf7d0;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-line: #fecaca;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-line: #fde68a;
+      --radius: 12px;
+      --radius-sm: 9px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    body.dark-theme {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --soft: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #283548;
+      --line-strong: #334155;
+      --blue: #3b82f6;
+      --blue-hover: #2563eb;
+      --blue-bg: #172554;
+      --blue-line: #1d4ed8;
+      --green: #22c55e;
+      --green-bg: #052e16;
+      --green-line: #166534;
+      --red: #f87171;
+      --red-bg: #450a0a;
+      --red-line: #991b1b;
+      --amber: #fbbf24;
+      --amber-bg: #451a03;
+      --amber-line: #92400e;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    .setup-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .setup-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .setup-title {
+      font-size: 17px;
+      font-weight: bold;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .setup-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .section-divider {
+      margin: 14px 0 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      font-size: 13.5px;
+      font-weight: bold;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .theme-switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .theme-btn.active-theme {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .settings-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dev-credit-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .dev-credit-title {
+      font-weight: bold;
+      font-size: 13.5px;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .dev-contact-line {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+      font-weight: bold;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .notebooks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 8px 0 12px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .nb-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .add-day-badge {
+      font-size: 11px;
+      color: var(--blue);
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-line);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: bold;
+      display: inline-block;
+      margin-top: 3px;
+    }
+
+    .full-profile-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--bg);
+      z-index: 45;
+      padding-bottom: 48px;
+    }
+
+    .full-profile-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .full-profile-title {
+      font-size: 15px;
+      font-weight: bold;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .full-profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mode-banner {
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: bold;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .mode-banner.editing {
+      background: var(--blue-bg);
+      border-color: var(--blue-line);
+      color: var(--blue);
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .top-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .menu-btn {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .nav-tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .page-title {
+      margin: 2px 0 10px;
+      font-size: 15px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-tag {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-weight: normal;
+      white-space: nowrap;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 9px 8px;
+      text-align: center;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .stat-title {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-num {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .exam-summary-box {
+      background: var(--surface);
+      border: 1px solid var(--blue-line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .exam-summary-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .exam-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .exam-mini-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 7px 6px;
+    }
+
+    .exam-mini-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .exam-mini-val {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .att-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-line);
+      color: var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .att-alert.show {
+      display: flex;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .field:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .field:disabled {
+      background: var(--soft);
+      color: var(--text);
+      opacity: 0.92;
+      cursor: not-allowed;
+    }
+
+    .score-inline-input {
+      width: 74px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: center;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .score-inline-input:disabled {
+      background: var(--soft);
+      opacity: 0.9;
+      cursor: not-allowed;
+    }
+
+    .c-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .c-select-btn {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      font-weight: bold;
+      background: var(--surface-2);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .c-select-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .c-select-arrow {
+      font-size: 10px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .c-select-menu {
+      position: fixed;
+      z-index: 55;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 5px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .c-select-menu.open {
+      display: block;
+    }
+
+    .c-select-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: bold;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .c-select-item:hover {
+      background: var(--soft);
+    }
+
+    .c-select-item.active {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .c-select-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+      opacity: 0;
+    }
+
+    .c-select-item.active .c-select-dot {
+      opacity: 1;
+    }
+
+    .range-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--muted);
+    }
+
+    .range-box input {
+      width: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 4px;
+      font-size: 12px;
+      text-align: center;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .filter-actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .att-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .att-left-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lessons-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .plus-btn {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--blue);
+      border-radius: var(--radius-sm);
+      background: var(--blue);
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .btn {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      background: var(--surface-2);
+      color: var(--text);
+      text-align: center;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.active-all {
+      outline: 2px solid var(--blue-line);
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: var(--blue-line);
+    }
+
+    .btn.active-present {
+      outline: 2px solid var(--green-line);
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .btn.active-absent {
+      outline: 2px solid var(--red-line);
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green-bg);
+      border-color: var(--green-line);
+      color: var(--green);
+    }
+
+    .btn-red {
+      background: var(--red-bg);
+      border-color: var(--red-line);
+      color: var(--red);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    .save-btn {
+      display: none;
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .save-btn.show {
+      display: inline-block;
+    }
+
+    .filter-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .filter-banner.show {
+      display: flex;
+    }
+
+    .filter-banner.present-mode {
+      background: var(--green-bg);
+      border: 1px solid var(--green-line);
+      color: var(--green);
+    }
+
+    .filter-banner.absent-mode {
+      background: var(--red-bg);
+      border: 1px solid var(--red-line);
+      color: var(--red);
+    }
+
+    .student-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .student-card.selected {
+      border-color: var(--blue-line);
+      background: var(--surface-2);
+    }
+
+    .student-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .chk {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      flex-shrink: 0;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .chk:checked {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .chk:checked::after {
+      content: "";
+      position: absolute;
+      right: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(40deg);
+    }
+
+    .chk:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .student-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .student-name-click {
+      font-weight: bold;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .student-name-click:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+
+    .student-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .badge-present {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-line);
+    }
+
+    .badge-absent {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid var(--red-line);
+    }
+
+    .badge-holiday {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-line);
+    }
+
+    .student-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .student-history-line {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 9px;
+    }
+
+    .fold-section {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 9px;
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .fold-header {
+      width: 100%;
+      border: 0;
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 13px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .fold-arrow {
+      font-size: 11px;
+      color: var(--blue);
+    }
+
+    .fold-section.open .fold-arrow {
+      transform: rotate(180deg);
+    }
+
+    .fold-body {
+      display: none;
+      padding: 11px 13px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--line);
+    }
+
+    .fold-section.open .fold-body {
+      display: block;
+    }
+
+    .profile-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+      flex-wrap: wrap;
+    }
+
+    .profile-item-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .date-inline-input {
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .date-inline-input:disabled {
+      background: var(--soft);
+      opacity: 0.9;
+      cursor: not-allowed;
+    }
+
+    .lesson-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .lesson-day-line {
+      font-weight: bold;
+      font-size: 13px;
+      color: var(--blue);
+      margin-bottom: 5px;
+    }
+
+    .lesson-taught-line {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .lesson-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .scroll-log-list {
+      max-height: 62vh;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+
+    .day-log-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .day-log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .absent-names-box {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--line);
+      font-size: 12px;
+      color: var(--red);
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 40;
+    }
+
+    .backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 470px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .confirm-box {
+      width: 100%;
+      max-width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .confirm-text {
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .form-row {
+      margin-bottom: 10px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .msg {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--surface);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+    }
+
+    .msg.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Setup & Menu Screen (☰): إضافات الصف أولاً -> الألوان -> الإعدادات -> المبرمج -->
+  <div class="setup-screen" id="setupScreen" style="display: none;">
+    <div class="setup-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+        <h1 class="setup-title" id="setupScreenTitle">إضافات الصف</h1>
+        <button type="button" class="btn btn-sm" id="closeSetupBtn" style="display:none;" onclick="closeSetupWithoutSave()">← رجوع</button>
+      </div>
+      <div class="setup-sub" id="setupScreenSub">إضافات الصف والكراسات والتسميع والاختبارات أو الامتحانات (يظهر يوم الإضافة هنا فقط).</div>
+
+      <!-- 1. إضافات الصف -->
+      <div class="form-row">
+        <label>اسم الصف :</label>
+        <input type="text" id="setupClassName" class="field" placeholder="مثال: الأول ثانوي" />
+      </div>
+
+      <div class="form-row">
+        <label>تاريخ بداية المدرسة :</label>
+        <input type="date" id="setupSchoolStart" class="field" />
+      </div>
+
+      <div class="form-row">
+        <label>الكراسات (أضف قدر ما تريد):</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="setupNotebookInput" class="field" placeholder="اسم الكراسة (مثال: الواجب / المتابعة)" onkeydown="if(event.key==='Enter'){event.preventDefault();addSetupNotebook();}" />
+          <button type="button" class="btn btn-green" onclick="addSetupNotebook()">إضافة</button>
+        </div>
+        <div class="notebooks-list" id="setupNotebooksList"></div>
+      </div>
+
+      <div class="form-row" id="setupRecitationSection">
+        <label>إضافة بند تسميع:</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="setupRecitationInput" class="field" placeholder="مثال: الجزء الأول / الدرس الأول" onkeydown="if(event.key==='Enter'){event.preventDefault();addSetupRecitation();}" />
+          <button type="button" class="btn btn-green" onclick="addSetupRecitation()">إضافة</button>
+        </div>
+        <div class="notebooks-list" id="setupRecitationsList"></div>
+      </div>
+
+      <div class="form-row" id="setupExamsSection">
+        <label>إضافة اختبار أو امتحان:</label>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <div class="c-select" id="setupExamKindWrap" style="width:120px; flex-shrink:0;">
+            <button type="button" class="c-select-btn" onclick="toggleCustomSelect('setupExamKindWrap', event)">
+              <span class="c-select-label" id="setupExamKindLabel">امتحان</span>
+              <span class="c-select-arrow">▼</span>
+            </button>
+          </div>
+          <input type="text" id="setupExamNameInput" class="field" placeholder="اسم الاختبار أو الامتحان" onkeydown="if(event.key==='Enter'){event.preventDefault();addSetupExam();}" />
+          <button type="button" class="btn btn-green" onclick="addSetupExam()">إضافة</button>
+        </div>
+        <div class="notebooks-list" id="setupExamsList"></div>
+      </div>
+
+      <button type="button" class="btn btn-blue" id="setupSubmitBtn" style="width:100%; padding:10px; font-size:14px;" onclick="createInitialClass()">حفظ إضافات الصف</button>
+
+      <!-- 2. الألوان: أبيض أو أسود -->
+      <div class="section-divider">
+        <div class="section-heading">الألوان</div>
+        <div class="theme-switch-row">
+          <button type="button" class="btn theme-btn" id="themeLightBtn" onclick="setAppTheme('light')">أبيض</button>
+          <button type="button" class="btn theme-btn" id="themeDarkBtn" onclick="setAppTheme('dark')">أسود</button>
+        </div>
+      </div>
+
+      <!-- 3. الإعدادات: إعادة ضبط + إضافة 10 طلاب افتراضيين -->
+      <div class="section-divider">
+        <div class="section-heading">الإعدادات</div>
+        <div class="settings-actions-row">
+          <button type="button" class="btn btn-green" onclick="addTenDefaultStudentsAction()">إضافة 10 طلاب افتراضيين</button>
+          <button type="button" class="btn btn-red" onclick="resetAppAction()">إعادة ضبط للبرنامج</button>
+        </div>
+      </div>
+
+      <!-- 4. المبرمج -->
+      <div class="dev-credit-box">
+        <div class="dev-credit-title">المبرمج</div>
+        <div>
+          المبرمج لهذا التطبيق بالكامل هو <strong>باسل الصادق إلياس</strong>، هو مبرمج محترف وقد أنشأ هذا التطبيق، وهذا الرقم للتواصل معه في الواتساب وهذا الجيميل لمن يريد التواصل معه لإنشاء تطبيقات أو استفسار.
+        </div>
+        <div class="dev-contact-line">
+          <div>واتساب: 0571614700</div>
+          <div>جيميل: basilelsadig67@gmail.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Student Profile View -->
+  <div class="full-profile-screen" id="studentProfileScreen" style="display: none;">
+    <div class="full-profile-topbar">
+      <button type="button" class="btn btn-sm" onclick="closeStudentProfileScreen()">← رجوع</button>
+      <div class="full-profile-title" id="profileScreenTitle">ملف الطالب</div>
+      <div class="full-profile-actions">
+        <button type="button" class="btn btn-blue btn-sm" id="profileEditBtn" onclick="enableProfileEditMode()">تعديل</button>
+        <button type="button" class="btn btn-green btn-sm" id="profileSaveBtn" style="display: none;" onclick="saveStudentProfileChanges()">حفظ</button>
+        <button type="button" class="btn btn-sm" id="profileCancelBtn" style="display: none;" onclick="cancelProfileEditMode()">إلغاء</button>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="mode-banner" id="profileModeBanner">
+        وضع العرض فقط — اضغط على زر «تعديل» في الأعلى لتفعيل التعديل ثم زر «حفظ».
+      </div>
+
+      <div class="fold-section" id="foldBasicSection">
+        <button type="button" class="fold-header" onclick="toggleProfileFold('foldBasicSection')">
+          <span>البيانات الأساسية</span>
+          <span class="fold-arrow">▼</span>
+        </button>
+        <div class="fold-body">
+          <div class="form-row">
+            <label>اسم الطالب :</label>
+            <input type="text" id="profName" class="field" disabled />
+          </div>
+          <div class="row-2">
+            <div>
+              <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">ولي الأمر :</label>
+              <input type="text" id="profParent" class="field" disabled />
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">يوم التسجيل :</label>
+              <input type="text" id="profRegDate" class="field" disabled />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">رقم الهاتف :</label>
+              <input type="tel" id="profPhone" class="field" disabled />
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">رقم احتياطي :</label>
+              <input type="tel" id="profBackupPhone" class="field" disabled />
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <label>حالة اليوم :</label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-green btn-sm prof-edit-ctrl" id="profStatusPresentBtn" disabled onclick="setProfileDraftStatus('حاضر')">حاضر</button>
+              <button type="button" class="btn btn-red btn-sm prof-edit-ctrl" id="profStatusAbsentBtn" disabled onclick="setProfileDraftStatus('غائب')">غائب</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fold-section" id="foldTestsSection">
+        <button type="button" class="fold-header" onclick="toggleProfileFold('foldTestsSection')">
+          <span>الاختبارات</span>
+          <span class="fold-arrow">▼</span>
+        </button>
+        <div class="fold-body" id="profTestsBody"></div>
+      </div>
+
+      <div class="fold-section" id="foldExamsSection">
+        <button type="button" class="fold-header" onclick="toggleProfileFold('foldExamsSection')">
+          <span>الامتحانات</span>
+          <span class="fold-arrow">▼</span>
+        </button>
+        <div class="fold-body" id="profExamsBody"></div>
+      </div>
+
+      <div class="fold-section" id="foldAttendanceSection">
+        <button type="button" class="fold-header" onclick="toggleProfileFold('foldAttendanceSection')">
+          <span>سجل الحضور والغياب</span>
+          <span class="fold-arrow">▼</span>
+        </button>
+        <div class="fold-body" id="profAttendanceBody"></div>
+      </div>
+
+      <div class="fold-section" id="foldNotebooksSection">
+        <button type="button" class="fold-header" onclick="toggleProfileFold('foldNotebooksSection')">
+          <span>الكراسات (تشييك وتعديل التاريخ والحالة)</span>
+          <span class="fold-arrow">▼</span>
+        </button>
+        <div class="fold-body" id="profNotebooksBody"></div>
+      </div>
+
+      <div class="fold-section" id="foldRecitationSection">
+        <button type="button" class="fold-header" onclick="toggleProfileFold('foldRecitationSection')">
+          <span>سجل التسميع والتعديل</span>
+          <span class="fold-arrow">▼</span>
+        </button>
+        <div class="fold-body" id="profRecitationBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" style="display: none;">
+
+    <div class="top-nav">
+      <button class="menu-btn" onclick="openSetupScreen(true)" title="إضافات الصف والألوان والإعدادات">☰</button>
+      <button class="nav-tab active" data-tab="الطلاب" onclick="selectTab('الطلاب')">الطلاب</button>
+      <button class="nav-tab" data-tab="الغياب" onclick="selectTab('الغياب')">الغياب</button>
+      <button class="nav-tab" data-tab="الكراسات" onclick="selectTab('الكراسات')">الكراسات</button>
+      <button class="nav-tab" data-tab="التسميع" onclick="selectTab('التسميع')">التسميع</button>
+      <button class="nav-tab" data-tab="الدروس" onclick="selectTab('الدروس')">الدروس</button>
+      <button class="nav-tab" data-tab="النتائج" onclick="selectTab('النتائج')">النتائج</button>
+    </div>
+
+    <div class="wrap">
+      <div class="page-title">
+        <span id="currentSectionLabel">تطبيق إدارة الصف</span>
+        <span class="date-tag" id="todayLabel"></span>
+      </div>
+
+      <div class="stats-strip" id="statsStrip">
+        <div class="stat-box">
+          <div class="stat-title" id="stat1Title">عدد الطلاب المعروضين</div>
+          <div class="stat-num" id="shownCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title" id="stat2Title">الغياب</div>
+          <div class="stat-num" style="color: var(--red);" id="absentCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title" id="stat3Title">الحضور</div>
+          <div class="stat-num" style="color: var(--green);" id="presentCount">0</div>
+        </div>
+      </div>
+
+      <div id="studentsControls">
+        <div class="panel">
+          <div class="row-2">
+            <input type="text" id="inpName" class="field" placeholder="اسم التلميذ" oninput="renderView()" />
+            <input type="text" id="inpParent" class="field" placeholder="اسم ولي الأمر" oninput="renderView()" />
+          </div>
+
+          <div class="form-row">
+            <input type="tel" id="inpPhone" class="field" placeholder="رقم الهاتف" oninput="renderView()" />
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-blue" onclick="openAddModal()">+ إضافة طالب</button>
+            <button class="btn" id="btnShowAll" onclick="setStatusFilter('all')">عرض الكل</button>
+          </div>
+
+          <div class="filter-actions-row">
+            <button class="btn btn-green" id="btnFilterPresent" onclick="setStatusFilter('حاضر')">الحضور</button>
+            <button class="btn btn-red" id="btnFilterAbsent" onclick="setStatusFilter('غائب')">الغياب</button>
+            <button class="btn active-all" id="btnFilterAll" onclick="setStatusFilter('all')">عرض الكل</button>
+          </div>
+        </div>
+
+        <div class="filter-banner" id="filterBanner">
+          <span id="filterBannerText"></span>
+          <button class="btn btn-sm" onclick="setStatusFilter('all')">عرض الكل</button>
+        </div>
+      </div>
+
+      <div id="attendanceControls" style="display: none;">
+        <div class="att-alert" id="todayAttendanceAlert">
+          <span>يجب إدخال حضور الغياب اليوم</span>
+          <button class="btn btn-green btn-sm" onclick="selectAllPresent()">تحديد الكل</button>
+        </div>
+
+        <div class="panel">
+          <div class="att-top-bar">
+            <div class="att-left-controls">
+              <button class="btn btn-blue" onclick="openAttendanceLogModal()">سجل الحضور والغياب</button>
+              <button class="btn btn-green" onclick="selectAllPresent()">تحديد الكل</button>
+            </div>
+            <button class="btn save-btn" id="attSaveBtn" onclick="saveAttendanceChanges()">حفظ</button>
+          </div>
+          <div style="margin-bottom: 6px;">
+            <input type="search" id="attSearchInput" class="field" placeholder="بحث عن طالب في الغياب..." oninput="renderView()" />
+          </div>
+          <div class="student-sub">
+            تحديد الكل يحدد الجميع كحاضرين ويظهر زر الحفظ؛ يمكنك إلغاء تحديد أو تسجيل غياب لطلاب معينين ثم الضغط على حفظ.
+          </div>
+        </div>
+      </div>
+
+      <div id="notebooksControls" style="display: none;">
+        <div class="panel">
+          <div class="row-2">
+            <div class="c-select" id="nbSelectWrap">
+              <button type="button" class="c-select-btn" onclick="toggleCustomSelect('nbSelectWrap', event)">
+                <span class="c-select-label" id="nbSelectLabel">اختر الكراس...</span>
+                <span class="c-select-arrow">▼</span>
+              </button>
+            </div>
+            <div class="c-select" id="nbFilterWrap">
+              <button type="button" class="c-select-btn" onclick="toggleCustomSelect('nbFilterWrap', event)">
+                <span class="c-select-label" id="nbFilterLabel">الكل (مكملين وغير مكملين)</span>
+                <span class="c-select-arrow">▼</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 8px;">
+            <input type="search" id="nbSearchInput" class="field" placeholder="بحث باسم الطالب في الكراس..." oninput="renderView()" />
+          </div>
+
+          <div class="att-top-bar" style="margin-bottom: 4px;">
+            <div class="att-left-controls">
+              <button class="btn btn-green" onclick="selectAllNotebookCompleted()">تحديد الكل</button>
+              <button class="btn btn-blue" onclick="openNotebookLogModal()">سجل الكراسات</button>
+            </div>
+            <button class="btn save-btn" id="nbSaveBtn" onclick="saveNotebookReview()">حفظ</button>
+          </div>
+
+          <div class="student-sub" id="nbReviewSummary"></div>
+        </div>
+      </div>
+
+      <div id="recitationControls" style="display: none;">
+        <div class="panel">
+          <div class="row-2">
+            <div class="c-select" id="recSelectWrap">
+              <button type="button" class="c-select-btn" onclick="toggleCustomSelect('recSelectWrap', event)">
+                <span class="c-select-label" id="recSelectLabel">اختر بند التسميع...</span>
+                <span class="c-select-arrow">▼</span>
+              </button>
+            </div>
+            <div class="c-select" id="recFilterWrap">
+              <button type="button" class="c-select-btn" onclick="toggleCustomSelect('recFilterWrap', event)">
+                <span class="c-select-label" id="recFilterLabel">الكل (مسمّعين وغير مسمّعين)</span>
+                <span class="c-select-arrow">▼</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 8px;">
+            <input type="search" id="recSearchInput" class="field" placeholder="بحث باسم الطالب في التسميع..." oninput="renderView()" />
+          </div>
+
+          <div class="att-top-bar" style="margin-bottom: 4px;">
+            <div class="att-left-controls">
+              <button class="btn btn-green" onclick="selectAllRecitationDone()">تحديد الكل</button>
+              <button class="btn btn-blue" onclick="openRecitationLogModal()">سجل التسميع</button>
+            </div>
+            <button class="btn save-btn" id="recSaveBtn" onclick="saveRecitationReview()">حفظ</button>
+          </div>
+
+          <div class="student-sub" id="recReviewSummary"></div>
+        </div>
+      </div>
+
+      <div id="lessonsControls" style="display: none;">
+        <div class="panel">
+          <div class="lessons-top-bar">
+            <button type="button" class="plus-btn" id="lessonPlusBtn" onclick="onLessonPlusClick()" title="إضافة درس">+</button>
+            <input type="search" id="lessonSearchInput" class="field" placeholder="ابحث عن اليوم أو تم تدريس..." oninput="renderView()" />
+          </div>
+        </div>
+      </div>
+
+      <div id="resultsControls" style="display: none;">
+        <div class="panel">
+          <div class="row-2">
+            <div class="c-select" id="examSelectWrap">
+              <button type="button" class="c-select-btn" onclick="toggleCustomSelect('examSelectWrap', event)">
+                <span class="c-select-label" id="examSelectLabel">اختر الامتحان أو الاختبار...</span>
+                <span class="c-select-arrow">▼</span>
+              </button>
+            </div>
+            <div class="c-select" id="examEntryFilterWrap">
+              <button type="button" class="c-select-btn" onclick="toggleCustomSelect('examEntryFilterWrap', event)">
+                <span class="c-select-label" id="examEntryFilterLabel">الكل</span>
+                <span class="c-select-arrow">▼</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <input type="text" id="resSearchInput" class="field" placeholder="بحث بالاسم أو رقم الهاتف..." oninput="renderView()" />
+            <div class="range-box">
+              <span>من</span>
+              <input type="number" id="resScoreMin" placeholder="0" oninput="renderView()" />
+              <span>إلى</span>
+              <input type="number" id="resScoreMax" placeholder="100" oninput="renderView()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="exam-summary-box" id="examAchievementBox">
+          <div class="exam-summary-title" id="examAchievementTitle">تحصيل الطلاب في الامتحان</div>
+          <div class="exam-summary-grid">
+            <div class="exam-mini-stat">
+              <div class="exam-mini-label">تمت إضافة درجاتهم</div>
+              <div class="exam-mini-val" style="color:var(--green);" id="examEnteredCount">0</div>
+            </div>
+            <div class="exam-mini-stat">
+              <div class="exam-mini-label">لم تتم إضافة درجاتهم</div>
+              <div class="exam-mini-val" style="color:var(--red);" id="examPendingCount">0</div>
+            </div>
+            <div class="exam-mini-stat">
+              <div class="exam-mini-label">تحصيل الطلاب (المتوسط)</div>
+              <div class="exam-mini-val" style="color:var(--blue);" id="examAchievementAvg">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mainList"></div>
+    </div>
+  </div>
+
+  <!-- Floating Custom Dropdown Menu -->
+  <div class="c-select-menu" id="floatingSelectMenu"></div>
+
+  <!-- Compact Delete Confirmation Modal -->
+  <div class="backdrop" id="confirmDeleteModal" onclick="if(event.target===this) closeConfirmDelete()">
+    <div class="confirm-box">
+      <div class="confirm-text" id="confirmDeleteText">هل أنت متأكد؟</div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-red btn-sm" onclick="executeConfirmedDelete()">نعم، حذف</button>
+        <button type="button" class="btn btn-sm" onclick="closeConfirmDelete()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lesson Modal -->
+  <div class="backdrop" id="lessonModal" onclick="if(event.target===this) closeLessonModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="lessonModalTitle">إضافة درس جديد</span>
+        <button class="btn btn-sm" onclick="closeLessonModal()">✕</button>
+      </div>
+      <form onsubmit="submitLessonForm(event)">
+        <div class="form-row">
+          <label>يوم :</label>
+          <input type="text" id="lessonDayInput" class="field" required placeholder="مثال: 27/11/2026 الجمعة" />
+        </div>
+        <div class="form-row">
+          <label>تم تدريس :</label>
+          <textarea id="lessonTaughtInput" class="field" rows="3" required placeholder="مثال: س ، ب ، أ ، س ، أ ، س"></textarea>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="submit" class="btn btn-blue" style="flex:1;">حفظ</button>
+          <button type="button" class="btn" onclick="closeLessonModal()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Student Modal -->
+  <div class="backdrop" id="addModal" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>إضافة طالب</span>
+        <button class="btn btn-sm" onclick="closeAddModal()">✕</button>
+      </div>
+      <form onsubmit="submitNewStudent(event)">
+        <div class="form-row">
+          <label>اسم التلميذ :</label>
+          <input type="text" id="mName" class="field" required placeholder="أدخل اسم التلميذ" />
+        </div>
+        <div class="form-row">
+          <label>اسم ولي الأمر :</label>
+          <input type="text" id="mParent" class="field" placeholder="أدخل اسم ولي الأمر" />
+        </div>
+        <div class="form-row">
+          <label>رقم الهاتف :</label>
+          <input type="tel" id="mPhone" class="field" placeholder="05xxxxxxxx" />
+        </div>
+        <div class="form-row">
+          <label>رقم الهاتف الاحتياطي :</label>
+          <input type="tel" id="mBackupPhone" class="field" placeholder="05xxxxxxxx (اختياري)" />
+        </div>
+        <div class="form-row">
+          <label>يوم التسجيل :</label>
+          <input type="date" id="mRegDate" class="field" required />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="submit" class="btn btn-blue" style="flex:1;">حفظ</button>
+          <button type="button" class="btn" onclick="closeAddModal()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Attendance History Modal -->
+  <div class="backdrop" id="logModal" onclick="if(event.target===this) closeLogModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>سجل الحضور والغياب</span>
+        <button class="btn btn-sm" onclick="closeLogModal()">✕</button>
+      </div>
+      <div class="student-sub" style="margin-bottom:8px;">
+        اسحب للأعلى أو الأسفل لتصفح الأيام. يظهر الغائبون في كل يوم؛ والأيام غير المسجلة تُسجّل إجازة تلقائياً.
+      </div>
+      <div id="logModalBody" class="scroll-log-list"></div>
+    </div>
+  </div>
+
+  <!-- Edit Day Modal -->
+  <div class="backdrop" id="editDayModal" onclick="if(event.target===this) closeEditDayModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="editDayTitle">صفحة التعديل</span>
+        <button class="btn btn-sm" onclick="closeEditDayModal()">✕</button>
+      </div>
+      <div class="att-top-bar">
+        <button class="btn btn-green btn-sm" onclick="editDaySelectAllPresent()">تحديد الكل</button>
+        <button class="btn btn-blue btn-sm" onclick="saveEditDayChanges()">حفظ</button>
+      </div>
+      <div style="margin-bottom: 8px;">
+        <input type="search" id="editDaySearchInput" class="field" placeholder="بحث عن طالب..." oninput="renderEditDayStudents()" />
+      </div>
+      <div class="student-sub" id="editDayEligibilityNote" style="margin-bottom:8px;"></div>
+      <div id="editDayStudentsList" class="scroll-log-list"></div>
+    </div>
+  </div>
+
+  <!-- Notebook Inspection & Review Log Modal -->
+  <div class="backdrop" id="nbLogModal" onclick="if(event.target===this) closeNbLogModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>سجل مراجعة وتفتيش الكراسات</span>
+        <button class="btn btn-sm" onclick="closeNbLogModal()">✕</button>
+      </div>
+      <div class="student-sub" style="margin-bottom:8px;">
+        يعرض كل يوم تمت فيه مراجعة الكراس، ويمكنك الضغط على "تعديل" لأي يوم لتحديث المكملين وغير المكملين.
+      </div>
+      <div id="nbLogModalBody" class="scroll-log-list"></div>
+    </div>
+  </div>
+
+  <!-- Edit Notebook Review Day Modal -->
+  <div class="backdrop" id="editNbDayModal" onclick="if(event.target===this) closeEditNbDayModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="editNbDayTitle">تعديل مراجعة اليوم</span>
+        <button class="btn btn-sm" onclick="closeEditNbDayModal()">✕</button>
+      </div>
+      <div class="att-top-bar">
+        <button class="btn btn-green btn-sm" onclick="editNbDaySelectAllCompleted()">تحديد الكل</button>
+        <button class="btn btn-blue btn-sm" onclick="saveEditNbDayChanges()">حفظ</button>
+      </div>
+      <div style="margin-bottom: 8px;">
+        <input type="search" id="editNbDaySearchInput" class="field" placeholder="بحث عن طالب..." oninput="renderEditNbDayStudents()" />
+      </div>
+      <div id="editNbDayStudentsList" class="scroll-log-list"></div>
+    </div>
+  </div>
+
+  <!-- Recitation Log Modal -->
+  <div class="backdrop" id="recLogModal" onclick="if(event.target===this) closeRecLogModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>سجل التسميع</span>
+        <button class="btn btn-sm" onclick="closeRecLogModal()">✕</button>
+      </div>
+      <div class="student-sub" style="margin-bottom:8px;">
+        يعرض كل يوم تم فيه التسميع بشكل مستقل، ويمكنك الضغط على "تعديل" لأي يوم لتحديث المسمّعين وغير المسمّعين.
+      </div>
+      <div id="recLogModalBody" class="scroll-log-list"></div>
+    </div>
+  </div>
+
+  <!-- Edit Recitation Day Modal -->
+  <div class="backdrop" id="editRecDayModal" onclick="if(event.target===this) closeEditRecDayModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="editRecDayTitle">تعديل تسميع اليوم</span>
+        <button class="btn btn-sm" onclick="closeEditRecDayModal()">✕</button>
+      </div>
+      <div class="att-top-bar">
+        <button class="btn btn-green btn-sm" onclick="editRecDaySelectAllDone()">تحديد الكل</button>
+        <button class="btn btn-blue btn-sm" onclick="saveEditRecDayChanges()">حفظ</button>
+      </div>
+      <div style="margin-bottom: 8px;">
+        <input type="search" id="editRecDaySearchInput" class="field" placeholder="بحث عن طالب..." oninput="renderEditRecDayStudents()" />
+      </div>
+      <div id="editRecDayStudentsList" class="scroll-log-list"></div>
+    </div>
+  </div>
+
+  <div class="msg" id="msgBox"></div>
+
+  <script>
+    const DB_KEY = 'class_manager_light_v24';
+
+    let appTheme = 'light';
+    let isInitialized = false;
+    let isEditingClassSettings = false;
+    let className = '';
+    let schoolStartDate = '';
+    let notebooks = [];
+    let setupDraftNotebooks = [];
+
+    let recitationItems = [];
+    let setupDraftRecitations = [];
+    let activeRecitationId = '';
+    let recCompletionFilterValue = 'all';
+    let recDraftCompleted = {};
+    let recHasChanges = false;
+    let recitationReviewsLog = [];
+    let editingRecLogId = null;
+    let editRecDayDraft = {};
+
+    let examsList = [];
+    let setupDraftExams = [];
+    let setupExamKindDraft = 'امتحان';
+    let activeExamId = '';
+    let examEntryFilterValue = 'all';
+    let resultsUnlockedMap = {};
+
+    let activeProfileStudentId = null;
+    let isProfileEditing = false;
+    let profileDraftStatus = 'حاضر';
+    let profileDraftExams = {};
+    let profileDraftAttendance = [];
+    let profileDraftNotebooks = [];
+    let profileDraftRecitations = [];
+
+    let currentTab = 'الطلاب';
+    let nbCompletionFilterValue = 'all';
+    let openCustomSelectId = null;
+
+    let statusFilter = 'all';
+    let selectedIds = [];
+    let hasManualSelectionOrEdit = false;
+    let draftStatuses = {};
+    let students = [];
+    let workDaysLog = [];
+
+    let lessonsLog = [];
+    let editingLessonId = null;
+
+    let activeNotebookId = '';
+    let nbDraftCompleted = {};
+    let nbHasChanges = false;
+    let notebookReviewsLog = [];
+
+    let editingNbLogId = null;
+    let editNbDayDraft = {};
+
+    let editingDayIndex = null;
+    let editDayStatuses = {};
+    let editDaySelectedIds = [];
+
+    let pendingDeleteCallback = null;
+
+    const NB_FILTER_OPTIONS = [
+      { value: 'all', label: 'الكل (مكملين وغير مكملين)' },
+      { value: 'completed', label: 'المكملين' },
+      { value: 'incomplete', label: 'غير المكملين' }
+    ];
+
+    const REC_FILTER_OPTIONS = [
+      { value: 'all', label: 'الكل (مسمّعين وغير مسمّعين)' },
+      { value: 'completed', label: 'المسمّعين' },
+      { value: 'incomplete', label: 'غير المسمّعين' }
+    ];
+
+    const EXAM_ENTRY_FILTER_OPTIONS = [
+      { value: 'all', label: 'الكل' },
+      { value: 'entered', label: 'تمت إضافة درجاتهم' },
+      { value: 'unentered', label: 'لم يتم إضافة درجاتهم' }
+    ];
+
+    const EXAM_KIND_OPTIONS = [
+      { value: 'امتحان', label: 'امتحان' },
+      { value: 'اختبار', label: 'اختبار' }
+    ];
+
+    function setAppTheme(mode) {
+      appTheme = mode === 'dark' ? 'dark' : 'light';
+      document.body.classList.toggle('dark-theme', appTheme === 'dark');
+      const lightBtn = document.getElementById('themeLightBtn');
+      const darkBtn = document.getElementById('themeDarkBtn');
+      if (lightBtn) lightBtn.classList.toggle('active-theme', appTheme === 'light');
+      if (darkBtn) darkBtn.classList.toggle('active-theme', appTheme === 'dark');
+      saveData();
+      showMsg(appTheme === 'dark' ? 'تم تفعيل اللون الأسود' : 'تم تفعيل اللون الأبيض');
+    }
+
+    function formatDayStamp(isoDate) {
+      const iso = normalizeISO(isoDate || getTodayISO());
+      const dName = getArabicDayName(iso);
+      return `${iso.replace(/-/g, '/')}${dName ? ' ' + dName : ''}`;
+    }
+
+    function closeCustomSelect() {
+      openCustomSelectId = null;
+      document.querySelectorAll('.c-select').forEach(el => el.classList.remove('open'));
+      const menu = document.getElementById('floatingSelectMenu');
+      menu.classList.remove('open');
+      menu.innerHTML = '';
+    }
+
+    function toggleCustomSelect(wrapId, ev) {
+      if (ev) ev.stopPropagation();
+      if (openCustomSelectId === wrapId) {
+        closeCustomSelect();
+        return;
+      }
+
+      closeCustomSelect();
+      const wrap = document.getElementById(wrapId);
+      const btn = wrap && wrap.querySelector('.c-select-btn');
+      if (!wrap || !btn) return;
+
+      let options = [];
+      let currentVal = '';
+      let onPick = null;
+
+      if (wrapId === 'nbSelectWrap') {
+        options = notebooks.length
+          ? notebooks.map(n => ({ value: String(n.id), label: n.name }))
+          : [{ value: '', label: 'لا توجد كراسات مضافة' }];
+        currentVal = String(activeNotebookId || '');
+        onPick = (val) => {
+          if (!val) return;
+          activeNotebookId = String(val);
+          initNotebookDraft();
+          syncCustomSelectLabels();
+          renderView();
+        };
+      } else if (wrapId === 'nbFilterWrap') {
+        options = NB_FILTER_OPTIONS;
+        currentVal = nbCompletionFilterValue;
+        onPick = (val) => {
+          nbCompletionFilterValue = val;
+          syncCustomSelectLabels();
+          renderView();
+        };
+      } else if (wrapId === 'recSelectWrap') {
+        options = recitationItems.length
+          ? recitationItems.map(r => ({ value: String(r.id), label: r.name }))
+          : [{ value: '', label: 'لا توجد بنود تسميع (أضفها من ☰)' }];
+        currentVal = String(activeRecitationId || '');
+        onPick = (val) => {
+          if (!val) return;
+          activeRecitationId = String(val);
+          initRecitationDraft();
+          syncCustomSelectLabels();
+          renderView();
+        };
+      } else if (wrapId === 'recFilterWrap') {
+        options = REC_FILTER_OPTIONS;
+        currentVal = recCompletionFilterValue;
+        onPick = (val) => {
+          recCompletionFilterValue = val;
+          syncCustomSelectLabels();
+          renderView();
+        };
+      } else if (wrapId === 'setupExamKindWrap') {
+        options = EXAM_KIND_OPTIONS;
+        currentVal = setupExamKindDraft;
+        onPick = (val) => {
+          setupExamKindDraft = val;
+          syncCustomSelectLabels();
+        };
+      } else if (wrapId === 'examSelectWrap') {
+        options = examsList.length
+          ? examsList.map(ex => ({ value: String(ex.id), label: `${ex.kind}: ${ex.name}` }))
+          : [{ value: '', label: 'لا توجد امتحانات أو اختبارات (أضف من ☰)' }];
+        currentVal = String(activeExamId || '');
+        onPick = (val) => {
+          if (!val) return;
+          activeExamId = String(val);
+          resultsUnlockedMap = {};
+          syncCustomSelectLabels();
+          renderView();
+        };
+      } else if (wrapId === 'examEntryFilterWrap') {
+        options = EXAM_ENTRY_FILTER_OPTIONS;
+        currentVal = examEntryFilterValue;
+        onPick = (val) => {
+          examEntryFilterValue = val;
+          syncCustomSelectLabels();
+          renderView();
+        };
+      }
+
+      const menu = document.getElementById('floatingSelectMenu');
+      menu.innerHTML = options.map(opt => {
+        const isActive = String(opt.value) === String(currentVal);
+        return `
+          <button type="button" class="c-select-item ${isActive ? 'active' : ''}" data-val="${escapeText(String(opt.value))}">
+            <span>${escapeText(opt.label)}</span>
+            <span class="c-select-dot"></span>
+          </button>
+        `;
+      }).join('');
+
+      menu.querySelectorAll('.c-select-item').forEach(itemBtn => {
+        itemBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const chosen = itemBtn.getAttribute('data-val');
+          closeCustomSelect();
+          onPick(chosen);
+        });
+      });
+
+      const rect = btn.getBoundingClientRect();
+      const menuWidth = Math.max(rect.width, 180);
+      let leftPos = rect.left;
+      if (leftPos + menuWidth > window.innerWidth - 10) {
+        leftPos = Math.max(10, window.innerWidth - menuWidth - 10);
+      }
+      let topPos = rect.bottom + 5;
+      if (topPos + 220 > window.innerHeight - 10) {
+        topPos = Math.max(10, rect.top - 160);
+      }
+
+      menu.style.minWidth = `${rect.width}px`;
+      menu.style.width = `${menuWidth}px`;
+      menu.style.left = `${leftPos}px`;
+      menu.style.top = `${topPos}px`;
+      menu.classList.add('open');
+      wrap.classList.add('open');
+      openCustomSelectId = wrapId;
+    }
+
+    function syncCustomSelectLabels() {
+      if (!notebooks.length) {
+        activeNotebookId = '';
+      } else if (!activeNotebookId || !notebooks.some(n => String(n.id) === String(activeNotebookId))) {
+        activeNotebookId = String(notebooks[0].id);
+      }
+      const activeNb = notebooks.find(n => String(n.id) === String(activeNotebookId));
+      const nbLbl = document.getElementById('nbSelectLabel');
+      if (nbLbl) nbLbl.textContent = activeNb ? activeNb.name : 'لا توجد كراسات مضافة';
+
+      const nbFiltOpt = NB_FILTER_OPTIONS.find(o => o.value === nbCompletionFilterValue) || NB_FILTER_OPTIONS[0];
+      const nbFiltLbl = document.getElementById('nbFilterLabel');
+      if (nbFiltLbl) nbFiltLbl.textContent = nbFiltOpt.label;
+
+      if (!recitationItems.length) {
+        activeRecitationId = '';
+      } else if (!activeRecitationId || !recitationItems.some(r => String(r.id) === String(activeRecitationId))) {
+        activeRecitationId = String(recitationItems[0].id);
+      }
+      const activeRec = recitationItems.find(r => String(r.id) === String(activeRecitationId));
+      const recLbl = document.getElementById('recSelectLabel');
+      if (recLbl) recLbl.textContent = activeRec ? activeRec.name : 'لا توجد بنود تسميع (أضفها من ☰)';
+
+      const recFiltOpt = REC_FILTER_OPTIONS.find(o => o.value === recCompletionFilterValue) || REC_FILTER_OPTIONS[0];
+      const recFiltLbl = document.getElementById('recFilterLabel');
+      if (recFiltLbl) recFiltLbl.textContent = recFiltOpt.label;
+
+      const kindLbl = document.getElementById('setupExamKindLabel');
+      if (kindLbl) kindLbl.textContent = setupExamKindDraft;
+
+      if (!examsList.length) {
+        activeExamId = '';
+      } else if (!activeExamId || !examsList.some(ex => String(ex.id) === String(activeExamId))) {
+        activeExamId = String(examsList[0].id);
+      }
+      const activeEx = examsList.find(ex => String(ex.id) === String(activeExamId));
+      const exLbl = document.getElementById('examSelectLabel');
+      if (exLbl) exLbl.textContent = activeEx ? `${activeEx.kind}: ${activeEx.name}` : 'لا توجد امتحانات أو اختبارات';
+
+      const exFiltOpt = EXAM_ENTRY_FILTER_OPTIONS.find(o => o.value === examEntryFilterValue) || EXAM_ENTRY_FILTER_OPTIONS[0];
+      const exFiltLbl = document.getElementById('examEntryFilterLabel');
+      if (exFiltLbl) exFiltLbl.textContent = exFiltOpt.label;
+    }
+
+    document.addEventListener('click', () => {
+      if (openCustomSelectId) closeCustomSelect();
+    });
+
+    window.addEventListener('scroll', () => {
+      if (openCustomSelectId) closeCustomSelect();
+    }, true);
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTodayStr() {
+      return getTodayISO().replace(/-/g, '/');
+    }
+
+    function normalizeISO(dateVal) {
+      if (!dateVal) return getTodayISO();
+      return String(dateVal).trim().replace(/\//g, '-');
+    }
+
+    function getArabicDayName(isoDate) {
+      const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const parts = normalizeISO(isoDate).split('-').map(Number);
+      if (parts.length !== 3) return '';
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return days[dt.getDay()] || '';
+    }
+
+    function addDaysISO(isoDate, deltaDays) {
+      const parts = normalizeISO(isoDate).split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function isStudentEnrolledOnDate(student, targetIsoDate) {
+      const regIso = normalizeISO(student.regDate || schoolStartDate || getTodayISO());
+      const dayIso = normalizeISO(targetIsoDate);
+      return regIso <= dayIso;
+    }
+
+    function isTodayAttendanceRecorded() {
+      const today = getTodayISO();
+      const rec = workDaysLog.find(item => item.date === today);
+      return Boolean(rec && rec.type === 'عمل');
+    }
+
+    function updateTodayAttendanceAlert() {
+      const alertEl = document.getElementById('todayAttendanceAlert');
+      if (!alertEl) return;
+      alertEl.classList.toggle('show', currentTab === 'الغياب' && !isTodayAttendanceRecorded());
+    }
+
+    function showMsg(text) {
+      const box = document.getElementById('msgBox');
+      box.textContent = text;
+      box.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => box.classList.remove('show'), 1400);
+    }
+
+    /* Full-Screen Student Profile View */
+    function toggleProfileFold(sectionId) {
+      const sec = document.getElementById(sectionId);
+      if (sec) sec.classList.toggle('open');
+    }
+
+    function collapseAllProfileFolds() {
+      ['foldBasicSection', 'foldTestsSection', 'foldExamsSection', 'foldAttendanceSection', 'foldNotebooksSection', 'foldRecitationSection']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('open');
+        });
+    }
+
+    function loadProfileDraftFromStudent(st) {
+      document.getElementById('profileScreenTitle').textContent = `ملف الطالب: ${st.name}`;
+      document.getElementById('profName').value = st.name || '';
+      document.getElementById('profParent').value = st.parent && st.parent !== '-' ? st.parent : '';
+      document.getElementById('profPhone').value = st.phone && st.phone !== '-' ? st.phone : '';
+      document.getElementById('profBackupPhone').value = st.backupPhone && st.backupPhone !== '-' ? st.backupPhone : '';
+      document.getElementById('profRegDate').value = st.regDate || getTodayStr();
+
+      profileDraftStatus = st.status === 'حاضر' ? 'حاضر' : 'غائب';
+      syncProfileStatusButtons();
+
+      profileDraftExams = {};
+      examsList.forEach(ex => {
+        profileDraftExams[String(ex.id)] = getStudentExamScore(st, ex.id);
+      });
+
+      profileDraftAttendance = workDaysLog
+        .filter(d => d.type === 'عمل' && isStudentEnrolledOnDate(st, d.date))
+        .map(d => {
+          const isAbsent = Array.isArray(d.absentNames) && d.absentNames.includes(st.name);
+          return {
+            date: d.date,
+            dayName: d.dayName || getArabicDayName(d.date),
+            status: isAbsent ? 'غائب' : 'حاضر'
+          };
+        });
+
+      const nbHistArr = Array.isArray(st.notebookHistory) ? st.notebookHistory : [];
+      profileDraftNotebooks = notebooks.map(nb => {
+        const matchingHist = nbHistArr.find(h => String(h.notebookId) === String(nb.id));
+        const isChecked = matchingHist
+          ? matchingHist.status === 'مكمل'
+          : Boolean(st.notebooksStatus && st.notebooksStatus[nb.id]);
+        const dateVal = matchingHist && matchingHist.date
+          ? normalizeISO(matchingHist.date)
+          : getTodayISO();
+        return {
+          notebookId: String(nb.id),
+          notebookName: nb.name,
+          checked: isChecked,
+          date: dateVal
+        };
+      });
+
+      const recHistArr = Array.isArray(st.recitationHistory) ? st.recitationHistory : [];
+      profileDraftRecitations = recitationItems.map(rec => {
+        const matchingHist = recHistArr.find(h => String(h.recitationId) === String(rec.id));
+        const isChecked = matchingHist
+          ? matchingHist.status === 'مسمّع'
+          : Boolean(st.recitationsStatus && st.recitationsStatus[rec.id]);
+        const dateVal = matchingHist && matchingHist.date
+          ? normalizeISO(matchingHist.date)
+          : (rec.addedDate ? normalizeISO(rec.addedDate) : getTodayISO());
+        return {
+          recitationId: String(rec.id),
+          recitationName: rec.name,
+          checked: isChecked,
+          date: dateVal
+        };
+      });
+    }
+
+    function applyProfileEditLockState() {
+      const disabled = !isProfileEditing;
+      document.getElementById('profName').disabled = disabled;
+      document.getElementById('profParent').disabled = disabled;
+      document.getElementById('profPhone').disabled = disabled;
+      document.getElementById('profBackupPhone').disabled = disabled;
+      document.getElementById('profRegDate').disabled = disabled;
+
+      document.querySelectorAll('.prof-edit-ctrl').forEach(el => {
+        el.disabled = disabled;
+      });
+
+      document.getElementById('profileEditBtn').style.display = isProfileEditing ? 'none' : 'inline-block';
+      document.getElementById('profileSaveBtn').style.display = isProfileEditing ? 'inline-block' : 'none';
+      document.getElementById('profileCancelBtn').style.display = isProfileEditing ? 'inline-block' : 'none';
+
+      const banner = document.getElementById('profileModeBanner');
+      if (isProfileEditing) {
+        banner.className = 'mode-banner editing';
+        banner.textContent = 'وضع التعديل مفعّل — عدّل ما تريد ثم اضغط على زر «حفظ».';
+      } else {
+        banner.className = 'mode-banner';
+        banner.textContent = 'وضع العرض فقط — اضغط على زر «تعديل» في الأعلى لتفعيل التعديل ثم زر «حفظ».';
+      }
+
+      renderProfileTestsFold();
+      renderProfileExamsFold();
+      renderProfileAttendanceFold();
+      renderProfileNotebooksFold();
+      renderProfileRecitationsFold();
+    }
+
+    function openStudentProfile(studentId) {
+      const st = students.find(s => String(s.id) === String(studentId));
+      if (!st) return;
+      closeCustomSelect();
+      activeProfileStudentId = st.id;
+      isProfileEditing = false;
+      collapseAllProfileFolds();
+      loadProfileDraftFromStudent(st);
+      applyProfileEditLockState();
+
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('studentProfileScreen').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    function closeStudentProfileScreen() {
+      activeProfileStudentId = null;
+      isProfileEditing = false;
+      document.getElementById('studentProfileScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      renderView();
+    }
+
+    function enableProfileEditMode() {
+      isProfileEditing = true;
+      applyProfileEditLockState();
+      showMsg('تم تفعيل التعديل — اضغط «حفظ» بعد الانتهاء');
+    }
+
+    function cancelProfileEditMode() {
+      const st = students.find(s => String(s.id) === String(activeProfileStudentId));
+      isProfileEditing = false;
+      if (st) loadProfileDraftFromStudent(st);
+      applyProfileEditLockState();
+      showMsg('تم إلغاء التعديلات');
+    }
+
+    function setProfileDraftStatus(stVal) {
+      if (!isProfileEditing) return;
+      profileDraftStatus = stVal;
+      syncProfileStatusButtons();
+    }
+
+    function syncProfileStatusButtons() {
+      const pBtn = document.getElementById('profStatusPresentBtn');
+      const aBtn = document.getElementById('profStatusAbsentBtn');
+      if (!pBtn || !aBtn) return;
+      pBtn.classList.toggle('active-present', profileDraftStatus === 'حاضر');
+      aBtn.classList.toggle('active-absent', profileDraftStatus === 'غائب');
+    }
+
+    function renderProfileTestsFold() {
+      const box = document.getElementById('profTestsBody');
+      if (!box) return;
+      const testsOnly = examsList.filter(ex => ex.kind === 'اختبار');
+      if (!testsOnly.length) {
+        box.innerHTML = `<div class="student-sub">لا توجد اختبارات مضافة.</div>`;
+        return;
+      }
+      const disAttr = isProfileEditing ? '' : 'disabled';
+      box.innerHTML = testsOnly.map(ex => {
+        const key = String(ex.id);
+        const val = profileDraftExams[key];
+        return `
+          <div class="profile-item-row">
+            <strong>${escapeText(ex.name)}</strong>
+            <input type="number" step="any" class="score-inline-input" ${disAttr} value="${val !== null && val !== undefined ? val : ''}" placeholder="درجة" oninput="if(!isProfileEditing) return; profileDraftExams['${escapeText(key)}'] = this.value.trim() === '' ? null : Number(this.value);" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProfileExamsFold() {
+      const box = document.getElementById('profExamsBody');
+      if (!box) return;
+      const examsOnly = examsList.filter(ex => ex.kind !== 'اختبار');
+      if (!examsOnly.length) {
+        box.innerHTML = `<div class="student-sub">لا توجد امتحانات مضافة.</div>`;
+        return;
+      }
+      const disAttr = isProfileEditing ? '' : 'disabled';
+      box.innerHTML = examsOnly.map(ex => {
+        const key = String(ex.id);
+        const val = profileDraftExams[key];
+        return `
+          <div class="profile-item-row">
+            <strong>${escapeText(ex.name)}</strong>
+            <input type="number" step="any" class="score-inline-input" ${disAttr} value="${val !== null && val !== undefined ? val : ''}" placeholder="درجة" oninput="if(!isProfileEditing) return; profileDraftExams['${escapeText(key)}'] = this.value.trim() === '' ? null : Number(this.value);" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProfileAttendanceFold() {
+      const box = document.getElementById('profAttendanceBody');
+      if (!box) return;
+      if (!profileDraftAttendance.length) {
+        box.innerHTML = `<div class="student-sub">لا توجد أيام عمل مسجلة لهذا الطالب بعد.</div>`;
+        return;
+      }
+      const disAttr = isProfileEditing ? '' : 'disabled';
+      box.innerHTML = profileDraftAttendance.map((item, idx) => {
+        const isPresent = item.status === 'حاضر';
+        return `
+          <div class="profile-item-row">
+            <div>
+              <strong>${escapeText(item.dayName)}</strong>
+              <span class="student-sub">(${escapeText(item.date.replace(/-/g, '/'))})</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <span class="badge ${isPresent ? 'badge-present' : 'badge-absent'}">${escapeText(item.status)}</span>
+              <button type="button" class="btn btn-green btn-sm" ${disAttr} onclick="if(!isProfileEditing) return; profileDraftAttendance[${idx}].status='حاضر'; renderProfileAttendanceFold();">حاضر</button>
+              <button type="button" class="btn btn-red btn-sm" ${disAttr} onclick="if(!isProfileEditing) return; profileDraftAttendance[${idx}].status='غائب'; renderProfileAttendanceFold();">غائب</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProfileNotebooksFold() {
+      const box = document.getElementById('profNotebooksBody');
+      if (!box) return;
+      if (!profileDraftNotebooks.length) {
+        box.innerHTML = `<div class="student-sub">لا توجد كراسات مضافة.</div>`;
+        return;
+      }
+      const disAttr = isProfileEditing ? '' : 'disabled';
+      box.innerHTML = profileDraftNotebooks.map((nb, idx) => {
+        return `
+          <div class="profile-item-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" class="chk" ${disAttr} ${nb.checked ? 'checked' : ''} onchange="if(!isProfileEditing) return; profileDraftNotebooks[${idx}].checked = this.checked; renderProfileNotebooksFold();" />
+              <div>
+                <strong>${escapeText(nb.notebookName)}</strong>
+                <div class="student-sub">${nb.checked ? 'تم التشييك (مكمل)' : 'غير مكتمل'}</div>
+              </div>
+            </div>
+            <input type="date" class="date-inline-input" ${disAttr} value="${escapeText(nb.date)}" onchange="if(!isProfileEditing) return; profileDraftNotebooks[${idx}].date = this.value" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProfileRecitationsFold() {
+      const box = document.getElementById('profRecitationBody');
+      if (!box) return;
+      if (!profileDraftRecitations.length) {
+        box.innerHTML = `<div class="student-sub">لا توجد بنود تسميع مضافة.</div>`;
+        return;
+      }
+      const disAttr = isProfileEditing ? '' : 'disabled';
+      box.innerHTML = profileDraftRecitations.map((rec, idx) => {
+        return `
+          <div class="profile-item-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" class="chk" ${disAttr} ${rec.checked ? 'checked' : ''} onchange="if(!isProfileEditing) return; profileDraftRecitations[${idx}].checked = this.checked; renderProfileRecitationsFold();" />
+              <div>
+                <strong>${escapeText(rec.recitationName)}</strong>
+                <div class="student-sub">${rec.checked ? 'مسمّع' : 'غير مسمّع'}</div>
+              </div>
+            </div>
+            <input type="date" class="date-inline-input" ${disAttr} value="${escapeText(rec.date)}" onchange="if(!isProfileEditing) return; profileDraftRecitations[${idx}].date = this.value" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveStudentProfileChanges() {
+      if (!isProfileEditing) return;
+      const st = students.find(s => String(s.id) === String(activeProfileStudentId));
+      if (!st) return;
+
+      const oldName = st.name;
+      const newName = document.getElementById('profName').value.trim() || oldName;
+      const newParent = document.getElementById('profParent').value.trim() || '-';
+      const newPhone = document.getElementById('profPhone').value.trim() || '-';
+      const newBackupPhone = document.getElementById('profBackupPhone').value.trim() || '-';
+      const newRegDate = document.getElementById('profRegDate').value.trim() || getTodayStr();
+
+      st.name = newName;
+      st.parent = newParent;
+      st.phone = newPhone;
+      st.backupPhone = newBackupPhone;
+      st.regDate = newRegDate;
+      st.status = profileDraftStatus;
+
+      if (!st.examScores) st.examScores = {};
+      Object.keys(profileDraftExams).forEach(exId => {
+        const val = profileDraftExams[exId];
+        if (val === null || val === undefined || Number.isNaN(Number(val))) {
+          delete st.examScores[exId];
+        } else {
+          st.examScores[exId] = Number(val);
+        }
+      });
+
+      const attMap = new Map(profileDraftAttendance.map(a => [a.date, a.status]));
+      workDaysLog.forEach(d => {
+        if (!Array.isArray(d.absentNames)) d.absentNames = [];
+        d.absentNames = d.absentNames.map(nm => (nm === oldName ? newName : nm));
+        if (attMap.has(d.date)) {
+          const chosenSt = attMap.get(d.date);
+          d.absentNames = d.absentNames.filter(nm => nm !== newName);
+          if (chosenSt === 'غائب') d.absentNames.push(newName);
+          if (d.date === getTodayISO()) st.status = chosenSt;
+        }
+      });
+
+      if (!st.notebooksStatus) st.notebooksStatus = {};
+      if (!st.notebookHistory) st.notebookHistory = [];
+      profileDraftNotebooks.forEach(nb => {
+        st.notebooksStatus[nb.notebookId] = Boolean(nb.checked);
+        const dtIso = normalizeISO(nb.date || getTodayISO());
+        const dName = getArabicDayName(dtIso);
+        const statusText = nb.checked ? 'مكمل' : 'غير مكمل';
+        const hIdx = st.notebookHistory.findIndex(h => String(h.notebookId) === String(nb.notebookId) && h.date === dtIso);
+        const entry = { date: dtIso, dayName: dName, notebookId: nb.notebookId, notebookName: nb.notebookName, status: statusText };
+        if (hIdx >= 0) st.notebookHistory[hIdx] = entry;
+        else st.notebookHistory.unshift(entry);
+      });
+
+      if (!st.recitationsStatus) st.recitationsStatus = {};
+      if (!st.recitationHistory) st.recitationHistory = [];
+      profileDraftRecitations.forEach(rec => {
+        st.recitationsStatus[rec.recitationId] = Boolean(rec.checked);
+        const dtIso = normalizeISO(rec.date || getTodayISO());
+        const dName = getArabicDayName(dtIso);
+        const statusText = rec.checked ? 'مسمّع' : 'غير مسمّع';
+        const hIdx = st.recitationHistory.findIndex(h => String(h.recitationId) === String(rec.recitationId) && h.date === dtIso);
+        const entry = { date: dtIso, dayName: dName, recitationId: rec.recitationId, recitationName: rec.recitationName, status: statusText };
+        if (hIdx >= 0) st.recitationHistory[hIdx] = entry;
+        else st.recitationHistory.unshift(entry);
+      });
+
+      saveData();
+      isProfileEditing = false;
+      loadProfileDraftFromStudent(st);
+      applyProfileEditLockState();
+      showMsg(`تم حفظ تعديلات ملف (${newName})`);
+    }
+
+    function askDeleteConfirm(labelText, onConfirm) {
+      pendingDeleteCallback = onConfirm;
+      document.getElementById('confirmDeleteText').textContent = labelText ? `هل أنت متأكد من حذف "${labelText}"؟` : 'هل أنت متأكد؟';
+      document.getElementById('confirmDeleteModal').classList.add('show');
+    }
+
+    function closeConfirmDelete() {
+      pendingDeleteCallback = null;
+      document.getElementById('confirmDeleteModal').classList.remove('show');
+    }
+
+    function executeConfirmedDelete() {
+      const fn = pendingDeleteCallback;
+      closeConfirmDelete();
+      if (typeof fn === 'function') fn();
+    }
+
+    /* Demo / Sample Data — added ONLY when clicking "إضافة 10 طلاب افتراضيين" */
+    function sampleNotebooks() {
+      return [
+        { id: 'nb_1', name: 'الواجب' },
+        { id: 'nb_2', name: 'المتابعة' },
+        { id: 'nb_3', name: 'النشاط' }
+      ];
+    }
+
+    function sampleRecitations() {
+      return [
+        { id: 'rec_1', name: 'تسميع الدرس الأول', addedDate: '2026-07-05', addedDay: formatDayStamp('2026-07-05') },
+        { id: 'rec_2', name: 'تسميع القواعد', addedDate: '2026-07-12', addedDay: formatDayStamp('2026-07-12') }
+      ];
+    }
+
+    function sampleExams() {
+      return [
+        { id: 'ex_1', kind: 'امتحان', name: 'الشهر الأول', addedDate: '2026-07-05', addedDay: formatDayStamp('2026-07-05') },
+        { id: 'ex_2', kind: 'اختبار', name: 'اختبار قصير 1', addedDate: '2026-07-12', addedDay: formatDayStamp('2026-07-12') }
+      ];
+    }
+
+    function buildTenSampleStudents(offsetId = 0, namePrefix = '') {
+      const regStr = normalizeISO(schoolStartDate || getTodayISO()).replace(/-/g, '/');
+      const d1 = '2026-07-05';
+      const d2 = '2026-07-12';
+      const base = [
+        { id: 1, name: 'محمد أحمد الصادق', parent: 'أحمد الصادق', phone: '0501110001', backupPhone: '0551110001', status: 'حاضر', comp1: true, comp2: true, comp3: true, rec1: true, rec2: true, ex1: 92, ex2: 18 },
+        { id: 2, name: 'عبدالله إبراهيم', parent: 'إبراهيم علي', phone: '0501110002', backupPhone: '-', status: 'حاضر', comp1: true, comp2: false, comp3: true, rec1: true, rec2: false, ex1: 85, ex2: null },
+        { id: 3, name: 'يوسف محمود', parent: 'محمود حسن', phone: '0501110003', backupPhone: '0551110003', status: 'غائب', comp1: false, comp2: false, comp3: false, rec1: false, rec2: false, ex1: null, ex2: 15 },
+        { id: 4, name: 'عمر خالد', parent: 'خالد عمر', phone: '0501110004', backupPhone: '-', status: 'حاضر', comp1: true, comp2: true, comp3: true, rec1: true, rec2: true, ex1: 96, ex2: 20 },
+        { id: 5, name: 'آدم طارق', parent: 'طارق يوسف', phone: '0501110005', backupPhone: '0551110005', status: 'غائب', comp1: false, comp2: true, comp3: false, rec1: false, rec2: true, ex1: 69, ex2: null },
+        { id: 6, name: 'مصطفى حسن', parent: 'حسن محمد', phone: '0501110006', backupPhone: '-', status: 'حاضر', comp1: true, comp2: true, comp3: false, rec1: true, rec2: false, ex1: 88, ex2: 17 },
+        { id: 7, name: 'إلياس عثمان', parent: 'عثمان آدم', phone: '0501110007', backupPhone: '0551110007', status: 'حاضر', comp1: true, comp2: false, comp3: false, rec1: true, rec2: true, ex1: null, ex2: 16 },
+        { id: 8, name: 'حمزة سعيد', parent: 'سعيد عبدالله', phone: '0501110008', backupPhone: '-', status: 'غائب', comp1: false, comp2: false, comp3: true, rec1: false, rec2: false, ex1: 73, ex2: null },
+        { id: 9, name: 'زكريا الأمين', parent: 'الأمين حسين', phone: '0501110009', backupPhone: '0551110009', status: 'حاضر', comp1: true, comp2: true, comp3: true, rec1: true, rec2: true, ex1: 90, ex2: 19 },
+        { id: 10, name: 'بلال نور', parent: 'نور الدين', phone: '0501110010', backupPhone: '-', status: 'غائب', comp1: false, comp2: true, comp3: false, rec1: false, rec2: true, ex1: null, ex2: 14 }
+      ];
+
+      return base.map((item, idx) => ({
+        id: offsetId ? offsetId + idx + 1 : item.id,
+        name: namePrefix ? `${item.name} (${namePrefix})` : item.name,
+        parent: item.parent,
+        phone: item.phone,
+        backupPhone: item.backupPhone,
+        regDate: regStr,
+        status: item.status,
+        notebooksStatus: { nb_1: item.comp1, nb_2: item.comp2, nb_3: item.comp3 },
+        notebookHistory: [
+          { date: d2, dayName: getArabicDayName(d2), notebookId: 'nb_1', notebookName: 'الواجب', status: item.comp1 ? 'مكمل' : 'غير مكمل' },
+          { date: d1, dayName: getArabicDayName(d1), notebookId: 'nb_1', notebookName: 'الواجب', status: item.comp1 ? 'مكمل' : 'غير مكمل' }
+        ],
+        recitationsStatus: { rec_1: item.rec1, rec_2: item.rec2 },
+        recitationHistory: [
+          { date: d2, dayName: getArabicDayName(d2), recitationId: 'rec_1', recitationName: 'تسميع الدرس الأول', status: item.rec1 ? 'مسمّع' : 'غير مسمّع' }
+        ],
+        examScores: { ex_1: item.ex1, ex_2: item.ex2 }
+      }));
+    }
+
+    function sampleWorkDaysLog() {
+      return [
+        { date: '2026-07-12', dayName: getArabicDayName('2026-07-12'), type: 'عمل', absentNames: ['يوسف محمود', 'آدم طارق', 'حمزة سعيد', 'بلال نور'] },
+        { date: '2026-07-08', dayName: getArabicDayName('2026-07-08'), type: 'إجازة', absentNames: [] },
+        { date: '2026-07-05', dayName: getArabicDayName('2026-07-05'), type: 'عمل', absentNames: ['يوسف محمود', 'آدم طارق'] },
+        { date: '2026-07-01', dayName: getArabicDayName('2026-07-01'), type: 'عمل', absentNames: [] }
+      ];
+    }
+
+    function sampleNotebookReviewsLog(stList) {
+      const comp1 = stList.filter(s => s.notebooksStatus.nb_1).map(s => s.name);
+      const inc1 = stList.filter(s => !s.notebooksStatus.nb_1).map(s => s.name);
+      return [
+        { id: 101, date: '2026-07-12', dayName: getArabicDayName('2026-07-12'), notebookId: 'nb_1', notebookName: 'الواجب', completedNames: comp1, incompleteNames: inc1 },
+        { id: 103, date: '2026-07-05', dayName: getArabicDayName('2026-07-05'), notebookId: 'nb_1', notebookName: 'الواجب', completedNames: comp1, incompleteNames: inc1 }
+      ];
+    }
+
+    function sampleRecitationReviewsLog(stList) {
+      const done1 = stList.filter(s => s.recitationsStatus.rec_1).map(s => s.name);
+      const notDone1 = stList.filter(s => !s.recitationsStatus.rec_1).map(s => s.name);
+      return [
+        { id: 301, date: '2026-07-12', dayName: getArabicDayName('2026-07-12'), recitationId: 'rec_1', recitationName: 'تسميع الدرس الأول', completedNames: done1, incompleteNames: notDone1 }
+      ];
+    }
+
+    function sampleLessonsLog() {
+      return [
+        { id: 201, dayText: '01/07/2026 الأربعاء', taughtText: 'مقدمة المنهج وتوزيع الكراسات ، س ، ب ، أ' },
+        { id: 202, dayText: '05/07/2026 الأحد', taughtText: 'الدرس الأول والثاني ، س ، ب ، أ ، س' },
+        { id: 203, dayText: '12/07/2026 الأحد', taughtText: 'مراجعة وتدريبات الكراس ، ب ، أ ، س ، ب' }
+      ];
+    }
+
+    function addTenDefaultStudentsAction() {
+      if (!isInitialized) {
+        isInitialized = true;
+        className = document.getElementById('setupClassName').value.trim() || 'الصف';
+        schoolStartDate = normalizeISO(document.getElementById('setupSchoolStart').value || getTodayISO());
+      }
+
+      if (!notebooks.length) notebooks = sampleNotebooks();
+      if (!recitationItems.length) recitationItems = sampleRecitations();
+      if (!examsList.length) examsList = sampleExams();
+      if (!lessonsLog.length) lessonsLog = sampleLessonsLog();
+      if (!workDaysLog.length) workDaysLog = sampleWorkDaysLog();
+
+      const isFirstSampleBatch = students.length === 0;
+      const batch = buildTenSampleStudents(isFirstSampleBatch ? 0 : Date.now(), isFirstSampleBatch ? '' : `دفعة ${students.length + 1}`);
+      students = students.concat(batch);
+
+      if (!notebookReviewsLog.length) notebookReviewsLog = sampleNotebookReviewsLog(batch);
+      if (!recitationReviewsLog.length) recitationReviewsLog = sampleRecitationReviewsLog(batch);
+
+      activeNotebookId = notebooks.length ? String(notebooks[0].id) : '';
+      activeRecitationId = recitationItems.length ? String(recitationItems[0].id) : '';
+      activeExamId = examsList.length ? String(examsList[0].id) : '';
+      syncCustomSelectLabels();
+
+      const today = getTodayISO();
+      batch.forEach(st => {
+        if (isStudentEnrolledOnDate(st, today)) {
+          draftStatuses[st.id] = st.status;
+          if (st.status === 'حاضر') selectedIds.push(st.id);
+        }
+        if (activeNotebookId) nbDraftCompleted[st.id] = Boolean(st.notebooksStatus && st.notebooksStatus[activeNotebookId]);
+        if (activeRecitationId) recDraftCompleted[st.id] = Boolean(st.recitationsStatus && st.recitationsStatus[activeRecitationId]);
+      });
+
+      saveData();
+      if (document.getElementById('setupScreen').style.display !== 'none') {
+        document.getElementById('setupScreen').style.display = 'none';
+        document.getElementById('appShell').style.display = 'block';
+        selectTab(currentTab || 'الطلاب');
+      } else {
+        renderView();
+      }
+      showMsg('تمت إضافة 10 طلاب افتراضيين مع بياناتهم التجريبية');
+    }
+
+    function clearAllAppStateToCleanEmpty() {
+      appTheme = 'light';
+      document.body.classList.remove('dark-theme');
+      isInitialized = false;
+      isEditingClassSettings = false;
+      className = '';
+      schoolStartDate = getTodayISO();
+      notebooks = [];
+      setupDraftNotebooks = [];
+      recitationItems = [];
+      setupDraftRecitations = [];
+      activeRecitationId = '';
+      recDraftCompleted = {};
+      recHasChanges = false;
+      recitationReviewsLog = [];
+      examsList = [];
+      setupDraftExams = [];
+      activeExamId = '';
+      resultsUnlockedMap = {};
+      students = [];
+      workDaysLog = [];
+      notebookReviewsLog = [];
+      lessonsLog = [];
+      selectedIds = [];
+      draftStatuses = {};
+      nbDraftCompleted = {};
+      nbHasChanges = false;
+      hasManualSelectionOrEdit = false;
+      currentTab = 'الطلاب';
+      statusFilter = 'all';
+    }
+
+    function resetAppAction() {
+      askDeleteConfirm('إعادة ضبط البرنامج بالكامل', () => {
+        try { localStorage.removeItem(DB_KEY); } catch (e) {}
+        try { window.name = ''; } catch (e) {}
+        clearAllAppStateToCleanEmpty();
+        showMsg('تمت إعادة ضبط البرنامج');
+        openSetupScreen(false);
+      });
+    }
+
+    function syncUnrecordedDaysAsHoliday() {
+      const today = getTodayISO();
+      const sorted = [...workDaysLog].sort((a, b) => a.date.localeCompare(b.date));
+      if (!sorted.length) return;
+      const existingMap = new Map(sorted.map(item => [item.date, item]));
+      let cursor = sorted[0].date;
+      const yesterday = addDaysISO(today, -1);
+      while (cursor <= yesterday) {
+        if (!existingMap.has(cursor)) {
+          existingMap.set(cursor, { date: cursor, dayName: getArabicDayName(cursor), type: 'إجازة', absentNames: [] });
+        }
+        cursor = addDaysISO(cursor, 1);
+      }
+      workDaysLog = Array.from(existingMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function readPersistedPayload() {
+      try {
+        const ls = localStorage.getItem(DB_KEY);
+        if (ls) {
+          const p = JSON.parse(ls);
+          if (p && p.isInitialized) return p;
+        }
+      } catch (e) {}
+      try {
+        if (window.name && window.name.startsWith('CLASS_DB_L24::')) {
+          const p = JSON.parse(window.name.slice(14));
+          if (p && p.isInitialized) return p;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function writePersistedPayload(payloadStr) {
+      try { localStorage.setItem(DB_KEY, payloadStr); } catch (e) {}
+      try { window.name = 'CLASS_DB_L24::' + payloadStr; } catch (e) {}
+    }
+
+    function saveData() {
+      const payloadStr = JSON.stringify({
+        appTheme,
+        isInitialized,
+        className,
+        schoolStartDate,
+        notebooks,
+        recitationItems,
+        examsList,
+        students,
+        workDaysLog,
+        notebookReviewsLog,
+        recitationReviewsLog,
+        lessonsLog
+      });
+      writePersistedPayload(payloadStr);
+    }
+
+    window.addEventListener('pagehide', saveData);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveData();
+    });
+
+    /* Exams / Results Actions */
+    function getStudentExamScore(student, examId) {
+      if (!examId || !student.examScores) return null;
+      const raw = student.examScores[String(examId)];
+      if (raw === null || raw === undefined || raw === '') return null;
+      const num = Number(raw);
+      return Number.isNaN(num) ? null : num;
+    }
+
+    function isResultRowUnlocked(examId, studentId, hasSavedScore) {
+      if (!hasSavedScore) return true;
+      return Boolean(resultsUnlockedMap[`${String(examId)}_${String(studentId)}`]);
+    }
+
+    function unlockResultRowForEdit(examId, studentId) {
+      resultsUnlockedMap[`${String(examId)}_${String(studentId)}`] = true;
+      renderView();
+      setTimeout(() => {
+        const inp = document.getElementById(`examScoreInp_${studentId}`);
+        if (inp) inp.focus();
+      }, 20);
+    }
+
+    function saveStudentExamScore(studentId, rawVal) {
+      const exId = String(activeExamId || '');
+      if (!exId) {
+        showMsg('اختر امتحاناً أو اختباراً أولاً');
+        return;
+      }
+      const st = students.find(s => String(s.id) === String(studentId));
+      if (!st) return;
+      if (!st.examScores) st.examScores = {};
+
+      const trimmed = String(rawVal ?? '').trim();
+      const key = `${exId}_${String(studentId)}`;
+
+      if (trimmed === '') {
+        delete st.examScores[exId];
+        delete resultsUnlockedMap[key];
+        saveData();
+        renderView();
+        showMsg(`تم إزالة درجة ${st.name}`);
+        return;
+      }
+
+      const num = Number(trimmed);
+      if (Number.isNaN(num)) {
+        showMsg('أدخل رقماً صحيحاً للدرجة');
+        return;
+      }
+
+      st.examScores[exId] = num;
+      delete resultsUnlockedMap[key];
+      saveData();
+      renderView();
+      showMsg(`تم حفظ درجة ${st.name} (${num})`);
+    }
+
+    function updateExamAchievementSummary() {
+      const exId = String(activeExamId || '');
+      const exObj = examsList.find(ex => String(ex.id) === exId);
+      const titleEl = document.getElementById('examAchievementTitle');
+      const enteredEl = document.getElementById('examEnteredCount');
+      const pendingEl = document.getElementById('examPendingCount');
+      const avgEl = document.getElementById('examAchievementAvg');
+
+      if (!exObj) {
+        titleEl.textContent = 'تحصيل الطلاب في الامتحان';
+        enteredEl.textContent = '0';
+        pendingEl.textContent = String(students.length);
+        avgEl.textContent = '0';
+        return;
+      }
+
+      titleEl.textContent = `تحصيل الطلاب في (${exObj.kind}: ${exObj.name})`;
+      const scores = students.map(s => getStudentExamScore(s, exId)).filter(v => v !== null);
+      const enteredCount = scores.length;
+      const pendingCount = Math.max(0, students.length - enteredCount);
+      const avgVal = enteredCount ? (scores.reduce((a, b) => a + b, 0) / enteredCount).toFixed(1) : '0';
+
+      enteredEl.textContent = String(enteredCount);
+      pendingEl.textContent = String(pendingCount);
+      avgEl.textContent = avgVal;
+    }
+
+    /* Lessons Actions */
+    function onLessonPlusClick(existingId = null) {
+      if (existingId !== null) {
+        const item = lessonsLog.find(l => String(l.id) === String(existingId));
+        if (!item) return;
+        editingLessonId = item.id;
+        document.getElementById('lessonModalTitle').textContent = 'تعديل سجل الدرس';
+        document.getElementById('lessonDayInput').value = item.dayText || '';
+        document.getElementById('lessonTaughtInput').value = item.taughtText || '';
+      } else {
+        editingLessonId = null;
+        document.getElementById('lessonModalTitle').textContent = 'إضافة درس جديد';
+        document.getElementById('lessonDayInput').value = formatDayStamp(getTodayISO());
+        document.getElementById('lessonTaughtInput').value = '';
+      }
+      document.getElementById('lessonModal').classList.add('show');
+      setTimeout(() => document.getElementById('lessonDayInput').focus(), 30);
+    }
+
+    function closeLessonModal() {
+      editingLessonId = null;
+      document.getElementById('lessonModal').classList.remove('show');
+    }
+
+    function submitLessonForm(e) {
+      e.preventDefault();
+      const dayText = document.getElementById('lessonDayInput').value.trim();
+      const taughtText = document.getElementById('lessonTaughtInput').value.trim();
+      if (!dayText || !taughtText) return;
+
+      if (editingLessonId !== null) {
+        const idx = lessonsLog.findIndex(l => String(l.id) === String(editingLessonId));
+        if (idx >= 0) lessonsLog[idx] = { ...lessonsLog[idx], dayText, taughtText };
+        showMsg('تم تحديث سجل الدرس');
+      } else {
+        lessonsLog.unshift({ id: Date.now(), dayText, taughtText });
+        showMsg('تم حفظ سجل الدرس');
+      }
+
+      saveData();
+      closeLessonModal();
+      renderView();
+    }
+
+    function deleteLesson(lessonId) {
+      const target = lessonsLog.find(l => String(l.id) === String(lessonId));
+      askDeleteConfirm(target ? target.dayText : 'الدرس', () => {
+        lessonsLog = lessonsLog.filter(l => String(l.id) !== String(lessonId));
+        saveData();
+        renderView();
+        showMsg('تم حذف السجل');
+      });
+    }
+
+    /* Setup & Menu Screen Logic (☰) */
+    function openSetupScreen(prefillExisting = false) {
+      closeCustomSelect();
+      isEditingClassSettings = Boolean(prefillExisting);
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('setupScreen').style.display = 'flex';
+      document.getElementById('closeSetupBtn').style.display = isEditingClassSettings ? 'inline-block' : 'none';
+
+      document.getElementById('setupScreenTitle').textContent = 'إضافات الصف';
+      document.getElementById('setupScreenSub').textContent = isEditingClassSettings
+        ? 'إضافات الصف والكراسات والتسميع والاختبارات أو الامتحانات (يظهر يوم الإضافة هنا فقط).'
+        : 'أدخل بيانات الصف والكراسات والتسميع والامتحانات أو ابدأ مباشرة.';
+      document.getElementById('setupSubmitBtn').textContent = isEditingClassSettings ? 'حفظ إضافات الصف' : 'حفظ وبدء الصف';
+
+      document.getElementById('setupClassName').value = isEditingClassSettings ? className : '';
+      document.getElementById('setupSchoolStart').value = isEditingClassSettings && schoolStartDate ? schoolStartDate : getTodayISO();
+
+      setupDraftNotebooks = isEditingClassSettings ? notebooks.map(n => ({ ...n })) : [];
+      document.getElementById('setupNotebookInput').value = '';
+      renderSetupNotebooks();
+
+      setupDraftRecitations = isEditingClassSettings
+        ? recitationItems.map(r => ({ ...r, addedDay: r.addedDay || formatDayStamp(r.addedDate || getTodayISO()) }))
+        : [];
+      document.getElementById('setupRecitationInput').value = '';
+      renderSetupRecitations();
+
+      setupDraftExams = isEditingClassSettings
+        ? examsList.map(ex => ({ ...ex, addedDay: ex.addedDay || formatDayStamp(ex.addedDate || getTodayISO()) }))
+        : [];
+      setupExamKindDraft = 'امتحان';
+      document.getElementById('setupExamNameInput').value = '';
+      syncCustomSelectLabels();
+      renderSetupExams();
+
+      document.getElementById('themeLightBtn').classList.toggle('active-theme', appTheme === 'light');
+      document.getElementById('themeDarkBtn').classList.toggle('active-theme', appTheme === 'dark');
+
+      window.scrollTo(0, 0);
+    }
+
+    function closeSetupWithoutSave() {
+      isEditingClassSettings = false;
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      renderView();
+    }
+
+    function addSetupNotebook() {
+      const inp = document.getElementById('setupNotebookInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      setupDraftNotebooks.push({
+        id: 'nb_' + String(Date.now() + Math.floor(Math.random() * 1000)),
+        name
+      });
+      inp.value = '';
+      renderSetupNotebooks();
+      inp.focus();
+    }
+
+    function removeSetupNotebook(idx) {
+      const nb = setupDraftNotebooks[idx];
+      askDeleteConfirm(nb ? nb.name : 'الكراسة', () => {
+        setupDraftNotebooks.splice(idx, 1);
+        renderSetupNotebooks();
+      });
+    }
+
+    function renderSetupNotebooks() {
+      const list = document.getElementById('setupNotebooksList');
+      if (!setupDraftNotebooks.length) {
+        list.innerHTML = `<div class="student-sub">لم تُضف كراسات بعد.</div>`;
+        return;
+      }
+      list.innerHTML = setupDraftNotebooks.map((nb, i) => `
+        <div class="nb-chip">
+          <span>${escapeText(nb.name)}</span>
+          <button type="button" class="btn btn-red btn-sm" onclick="removeSetupNotebook(${i})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function addSetupRecitation() {
+      const inp = document.getElementById('setupRecitationInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      const todayIso = getTodayISO();
+      setupDraftRecitations.push({
+        id: 'rec_' + String(Date.now() + Math.floor(Math.random() * 1000)),
+        name,
+        addedDate: todayIso,
+        addedDay: formatDayStamp(todayIso)
+      });
+      inp.value = '';
+      renderSetupRecitations();
+      inp.focus();
+    }
+
+    function removeSetupRecitation(idx) {
+      const rec = setupDraftRecitations[idx];
+      askDeleteConfirm(rec ? rec.name : 'بند التسميع', () => {
+        setupDraftRecitations.splice(idx, 1);
+        renderSetupRecitations();
+      });
+    }
+
+    function renderSetupRecitations() {
+      const list = document.getElementById('setupRecitationsList');
+      if (!setupDraftRecitations.length) {
+        list.innerHTML = `<div class="student-sub">لم تُضف بنود تسميع بعد.</div>`;
+        return;
+      }
+      list.innerHTML = setupDraftRecitations.map((rec, i) => {
+        const dayStamp = rec.addedDay || formatDayStamp(rec.addedDate || getTodayISO());
+        return `
+          <div class="nb-chip">
+            <div>
+              <div>${escapeText(rec.name)}</div>
+              <span class="add-day-badge">أُضيف يوم: ${escapeText(dayStamp)}</span>
+            </div>
+            <button type="button" class="btn btn-red btn-sm" onclick="removeSetupRecitation(${i})">حذف</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSetupExam() {
+      const inp = document.getElementById('setupExamNameInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      const todayIso = getTodayISO();
+      setupDraftExams.push({
+        id: 'ex_' + String(Date.now() + Math.floor(Math.random() * 1000)),
+        kind: setupExamKindDraft || 'امتحان',
+        name,
+        addedDate: todayIso,
+        addedDay: formatDayStamp(todayIso)
+      });
+      inp.value = '';
+      renderSetupExams();
+      inp.focus();
+    }
+
+    function removeSetupExam(idx) {
+      const ex = setupDraftExams[idx];
+      askDeleteConfirm(ex ? `${ex.kind}: ${ex.name}` : 'الامتحان', () => {
+        setupDraftExams.splice(idx, 1);
+        renderSetupExams();
+      });
+    }
+
+    function renderSetupExams() {
+      const list = document.getElementById('setupExamsList');
+      if (!setupDraftExams.length) {
+        list.innerHTML = `<div class="student-sub">لم تُضف اختبارات أو امتحانات بعد.</div>`;
+        return;
+      }
+      list.innerHTML = setupDraftExams.map((ex, i) => {
+        const dayStamp = ex.addedDay || formatDayStamp(ex.addedDate || getTodayISO());
+        return `
+          <div class="nb-chip">
+            <div>
+              <div>${escapeText(ex.kind)}: ${escapeText(ex.name)}</div>
+              <span class="add-day-badge">أُضيف يوم: ${escapeText(dayStamp)}</span>
+            </div>
+            <button type="button" class="btn btn-red btn-sm" onclick="removeSetupExam(${i})">حذف</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function createInitialClass() {
+      const enteredName = document.getElementById('setupClassName').value.trim();
+      if (!enteredName) {
+        showMsg('اكتب اسم الصف أولاً');
+        document.getElementById('setupClassName').focus();
+        return;
+      }
+
+      const todayIso = getTodayISO();
+      schoolStartDate = normalizeISO(document.getElementById('setupSchoolStart').value || todayIso);
+      className = enteredName;
+      notebooks = setupDraftNotebooks.map(n => ({ id: String(n.id), name: n.name }));
+      recitationItems = setupDraftRecitations.map(r => ({
+        id: String(r.id),
+        name: r.name,
+        addedDate: r.addedDate || todayIso,
+        addedDay: r.addedDay || formatDayStamp(r.addedDate || todayIso)
+      }));
+      examsList = setupDraftExams.map(ex => ({
+        id: String(ex.id),
+        kind: ex.kind || 'امتحان',
+        name: ex.name,
+        addedDate: ex.addedDate || todayIso,
+        addedDay: ex.addedDay || formatDayStamp(ex.addedDate || todayIso)
+      }));
+
+      isInitialized = true;
+
+      activeNotebookId = notebooks.length ? String(notebooks[0].id) : '';
+      activeRecitationId = recitationItems.length ? String(recitationItems[0].id) : '';
+      activeExamId = examsList.length ? String(examsList[0].id) : '';
+      syncCustomSelectLabels();
+      syncUnrecordedDaysAsHoliday();
+      saveData();
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      initDraftAttendance();
+      initNotebookDraft();
+      initRecitationDraft();
+      selectTab(isEditingClassSettings ? currentTab : 'الطلاب');
+      showMsg(isEditingClassSettings ? 'تم حفظ إضافات الصف' : `تم إنشاء ${className}`);
+      isEditingClassSettings = false;
+    }
+
+    function initDraftAttendance() {
+      draftStatuses = {};
+      const today = getTodayISO();
+      students.forEach(s => {
+        if (isStudentEnrolledOnDate(s, today)) {
+          draftStatuses[s.id] = s.status === 'حاضر' ? 'حاضر' : 'غائب';
+        }
+      });
+      selectedIds = students
+        .filter(s => isStudentEnrolledOnDate(s, today) && draftStatuses[s.id] === 'حاضر')
+        .map(s => s.id);
+      hasManualSelectionOrEdit = false;
+      updateSaveBtnVisibility();
+      updateTodayAttendanceAlert();
+    }
+
+    function updateSaveBtnVisibility() {
+      document.getElementById('attSaveBtn').classList.toggle('show', hasManualSelectionOrEdit);
+    }
+
+    function updateNbSaveBtnVisibility() {
+      document.getElementById('nbSaveBtn').classList.toggle('show', nbHasChanges);
+    }
+
+    function updateRecSaveBtnVisibility() {
+      document.getElementById('recSaveBtn').classList.toggle('show', recHasChanges);
+    }
+
+    function initNotebookDraft() {
+      nbDraftCompleted = {};
+      const nbId = String(activeNotebookId || '');
+      students.forEach(s => {
+        if (!s.notebooksStatus) s.notebooksStatus = {};
+        nbDraftCompleted[s.id] = Boolean(nbId && s.notebooksStatus[nbId]);
+      });
+      nbHasChanges = false;
+      updateNbSaveBtnVisibility();
+    }
+
+    function initRecitationDraft() {
+      recDraftCompleted = {};
+      const recId = String(activeRecitationId || '');
+      students.forEach(s => {
+        if (!s.recitationsStatus) s.recitationsStatus = {};
+        recDraftCompleted[s.id] = Boolean(recId && s.recitationsStatus[recId]);
+      });
+      recHasChanges = false;
+      updateRecSaveBtnVisibility();
+    }
+
+    function selectTab(tabName) {
+      closeCustomSelect();
+      currentTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      const prefix = className ? `${className} — ` : '';
+      document.getElementById('currentSectionLabel').textContent = `${prefix}${tabName}`;
+
+      const isStudents = tabName === 'الطلاب';
+      const isAttendance = tabName === 'الغياب';
+      const isNotebooks = tabName === 'الكراسات';
+      const isRecitation = tabName === 'التسميع';
+      const isLessons = tabName === 'الدروس';
+      const isResults = tabName === 'النتائج';
+
+      document.getElementById('studentsControls').style.display = isStudents ? 'block' : 'none';
+      document.getElementById('attendanceControls').style.display = isAttendance ? 'block' : 'none';
+      document.getElementById('notebooksControls').style.display = isNotebooks ? 'block' : 'none';
+      document.getElementById('recitationControls').style.display = isRecitation ? 'block' : 'none';
+      document.getElementById('lessonsControls').style.display = isLessons ? 'block' : 'none';
+      document.getElementById('resultsControls').style.display = isResults ? 'block' : 'none';
+      document.getElementById('statsStrip').style.display = (isLessons || isResults) ? 'none' : 'grid';
+
+      if (isAttendance) initDraftAttendance();
+      else if (isNotebooks) { syncCustomSelectLabels(); initNotebookDraft(); }
+      else if (isRecitation) { syncCustomSelectLabels(); initRecitationDraft(); }
+      else if (isResults || isStudents) syncCustomSelectLabels();
+
+      renderView();
+    }
+
+    function syncFilterButtons() {
+      const btnPresent = document.getElementById('btnFilterPresent');
+      const btnAbsent = document.getElementById('btnFilterAbsent');
+      const btnAll = document.getElementById('btnFilterAll');
+      const topAll = document.getElementById('btnShowAll');
+      const banner = document.getElementById('filterBanner');
+      const bannerText = document.getElementById('filterBannerText');
+
+      btnPresent.classList.remove('active-present');
+      btnAbsent.classList.remove('active-absent');
+      btnAll.classList.remove('active-all');
+      topAll.classList.remove('active-all');
+      banner.className = 'filter-banner';
+
+      if (statusFilter === 'حاضر') {
+        btnPresent.classList.add('active-present');
+        banner.classList.add('show', 'present-mode');
+        bannerText.textContent = 'عرض الطلاب الحاضرين الليلة';
+      } else if (statusFilter === 'غائب') {
+        btnAbsent.classList.add('active-absent');
+        banner.classList.add('show', 'absent-mode');
+        bannerText.textContent = 'عرض الطلاب الغائبين الليلة';
+      } else {
+        btnAll.classList.add('active-all');
+        topAll.classList.add('active-all');
+        bannerText.textContent = '';
+      }
+    }
+
+    function setStatusFilter(mode) {
+      statusFilter = mode;
+      syncFilterButtons();
+      renderView();
+    }
+
+    function matchesStudentSearch(s, q) {
+      if (!q) return true;
+      return (
+        (s.name || '').toLowerCase().includes(q) ||
+        (s.parent || '').toLowerCase().includes(q) ||
+        (s.phone || '').toLowerCase().includes(q) ||
+        (s.backupPhone || '').toLowerCase().includes(q)
+      );
+    }
+
+    function getFilteredStudents() {
+      if (currentTab === 'النتائج') {
+        const exId = String(activeExamId || '');
+        if (!exId) return [];
+        const q = (document.getElementById('resSearchInput').value || '').trim().toLowerCase();
+        const minRaw = document.getElementById('resScoreMin').value;
+        const maxRaw = document.getElementById('resScoreMax').value;
+
+        return students.filter(s => {
+          const sc = getStudentExamScore(s, exId);
+          const hasScore = sc !== null;
+
+          if (examEntryFilterValue === 'entered' && !hasScore) return false;
+          if (examEntryFilterValue === 'unentered' && hasScore) return false;
+
+          if (q && !(s.name || '').toLowerCase().includes(q) && !(s.phone || '').toLowerCase().includes(q) && !(s.backupPhone || '').toLowerCase().includes(q)) {
+            return false;
+          }
+
+          if (minRaw !== '' || maxRaw !== '') {
+            if (!hasScore) return false;
+            if (minRaw !== '' && sc < Number(minRaw)) return false;
+            if (maxRaw !== '' && sc > Number(maxRaw)) return false;
+          }
+          return true;
+        });
+      }
+
+      if (currentTab === 'الغياب') {
+        const today = getTodayISO();
+        const attQ = (document.getElementById('attSearchInput').value || '').trim().toLowerCase();
+        return students.filter(s => isStudentEnrolledOnDate(s, today) && matchesStudentSearch(s, attQ));
+      }
+
+      if (currentTab === 'الكراسات') {
+        const nbId = String(activeNotebookId || '');
+        if (!nbId) return [];
+        const mode = nbCompletionFilterValue;
+        const q = (document.getElementById('nbSearchInput').value || '').trim().toLowerCase();
+
+        return students.filter(s => {
+          const isComp = Boolean(nbDraftCompleted[s.id]);
+          if (mode === 'completed' && !isComp) return false;
+          if (mode === 'incomplete' && isComp) return false;
+          return matchesStudentSearch(s, q);
+        });
+      }
+
+      if (currentTab === 'التسميع') {
+        const recId = String(activeRecitationId || '');
+        if (!recId) return [];
+        const mode = recCompletionFilterValue;
+        const q = (document.getElementById('recSearchInput').value || '').trim().toLowerCase();
+
+        return students.filter(s => {
+          const isDone = Boolean(recDraftCompleted[s.id]);
+          if (mode === 'completed' && !isDone) return false;
+          if (mode === 'incomplete' && isDone) return false;
+          return matchesStudentSearch(s, q);
+        });
+      }
+
+      const nameQ = document.getElementById('inpName').value.trim().toLowerCase();
+      const parentQ = document.getElementById('inpParent').value.trim().toLowerCase();
+      const phoneQ = document.getElementById('inpPhone').value.trim().toLowerCase();
+
+      return students.filter(s => {
+        if (currentTab === 'الطلاب' && statusFilter !== 'all' && s.status !== statusFilter) return false;
+        if (nameQ && !(s.name || '').toLowerCase().includes(nameQ)) return false;
+        if (parentQ && !(s.parent || '').toLowerCase().includes(parentQ)) return false;
+        if (phoneQ && !(s.phone || '').toLowerCase().includes(phoneQ) && !(s.backupPhone || '').toLowerCase().includes(phoneQ)) return false;
+        return true;
+      });
+    }
+
+    /* Recitation Actions */
+    function selectAllRecitationDone() {
+      const recId = String(activeRecitationId || '');
+      if (!recId) { showMsg('أضف أو اختر بند تسميع أولاً'); return; }
+      const targetList = getFilteredStudents();
+      if (!targetList.length) { showMsg('لا يوجد طلاب لتحديدهم'); return; }
+      targetList.forEach(s => { recDraftCompleted[s.id] = true; });
+      recHasChanges = true;
+      updateRecSaveBtnVisibility();
+      renderView();
+      showMsg('تم تحديد الكل كمسمّعين — اضغط حفظ');
+    }
+
+    function toggleRecitationStudentCheck(studentId, checked) {
+      recDraftCompleted[studentId] = Boolean(checked);
+      recHasChanges = true;
+      updateRecSaveBtnVisibility();
+      renderView();
+    }
+
+    function setRecitationStudentStatus(studentId, isDone) {
+      recDraftCompleted[studentId] = Boolean(isDone);
+      recHasChanges = true;
+      updateRecSaveBtnVisibility();
+      renderView();
+    }
+
+    function saveRecitationReview() {
+      const recId = String(activeRecitationId || '');
+      const recObj = recitationItems.find(r => String(r.id) === recId);
+      if (!recObj) { showMsg('اختر بند التسميع أولاً'); return; }
+
+      const today = getTodayISO();
+      const dayName = getArabicDayName(today);
+      const completedNames = [];
+      const incompleteNames = [];
+
+      students.forEach(s => {
+        if (!s.recitationsStatus) s.recitationsStatus = {};
+        if (!s.recitationHistory) s.recitationHistory = [];
+
+        const isDone = Boolean(recDraftCompleted[s.id]);
+        s.recitationsStatus[recId] = isDone;
+        if (isDone) completedNames.push(s.name);
+        else incompleteNames.push(s.name);
+
+        const existingIdx = s.recitationHistory.findIndex(h => h.date === today && String(h.recitationId) === recId);
+        const entry = { date: today, dayName, recitationId: recId, recitationName: recObj.name, status: isDone ? 'مسمّع' : 'غير مسمّع' };
+        if (existingIdx >= 0) s.recitationHistory[existingIdx] = entry;
+        else s.recitationHistory.unshift(entry);
+      });
+
+      const existingReviewIdx = recitationReviewsLog.findIndex(r => r.date === today && String(r.recitationId) === recId);
+      const reviewRecord = {
+        id: existingReviewIdx >= 0 ? recitationReviewsLog[existingReviewIdx].id : Date.now(),
+        date: today,
+        dayName,
+        recitationId: recId,
+        recitationName: recObj.name,
+        completedNames,
+        incompleteNames
+      };
+
+      if (existingReviewIdx >= 0) recitationReviewsLog[existingReviewIdx] = reviewRecord;
+      else recitationReviewsLog.unshift(reviewRecord);
+
+      saveData();
+      recHasChanges = false;
+      updateRecSaveBtnVisibility();
+      renderView();
+      showMsg(`تم حفظ تسميع "${recObj.name}" ليوم ${getTodayStr()}`);
+    }
+
+    function openRecitationLogModal() {
+      const body = document.getElementById('recLogModalBody');
+      const selectedRecId = String(activeRecitationId || '');
+      const filteredLogs = selectedRecId
+        ? recitationReviewsLog.filter(r => String(r.recitationId) === selectedRecId)
+        : recitationReviewsLog;
+
+      if (!filteredLogs.length) {
+        body.innerHTML = `<div class="empty">لا توجد سجلات تسميع محفوظة لهذا البند بعد. حدّد الطلاب واضغط "حفظ".</div>`;
+      } else {
+        body.innerHTML = filteredLogs.map(r => `
+          <div class="day-log-card">
+            <div class="day-log-head">
+              <span>${escapeText(r.recitationName)} — ${escapeText(r.dayName)} (${escapeText(r.date.replace(/-/g, '/'))})</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="badge badge-present">تم التسميع</span>
+                <button class="btn btn-blue btn-sm" onclick="openEditRecDayModal(${r.id})">تعديل</button>
+              </div>
+            </div>
+            <div class="student-sub" style="color: var(--green); margin-top:6px;">
+              <strong>المسمّعون (${r.completedNames.length}):</strong>
+              ${r.completedNames.length ? escapeText(r.completedNames.join('، ')) : 'لا يوجد'}
+            </div>
+            <div class="absent-names-box">
+              <strong>غير المسمّعين (${r.incompleteNames.length}):</strong>
+              ${r.incompleteNames.length ? escapeText(r.incompleteNames.join('، ')) : '<span style="color:var(--green);">الكل مسمّع</span>'}
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('recLogModal').classList.add('show');
+    }
+
+    function closeRecLogModal() {
+      document.getElementById('recLogModal').classList.remove('show');
+    }
+
+    function openEditRecDayModal(logId) {
+      const rec = recitationReviewsLog.find(r => String(r.id) === String(logId));
+      if (!rec) return;
+      editingRecLogId = rec.id;
+
+      const compSet = new Set(Array.isArray(rec.completedNames) ? rec.completedNames : []);
+      const incSet = new Set(Array.isArray(rec.incompleteNames) ? rec.incompleteNames : []);
+
+      editRecDayDraft = {};
+      students.forEach(s => {
+        if (compSet.has(s.name)) editRecDayDraft[s.id] = true;
+        else if (incSet.has(s.name)) editRecDayDraft[s.id] = false;
+        else editRecDayDraft[s.id] = Boolean(s.recitationsStatus && s.recitationsStatus[rec.recitationId]);
+      });
+
+      document.getElementById('editRecDayTitle').textContent = `تعديل: ${rec.recitationName} — ${rec.dayName} (${rec.date.replace(/-/g, '/')})`;
+      document.getElementById('editRecDaySearchInput').value = '';
+      renderEditRecDayStudents();
+      document.getElementById('editRecDayModal').classList.add('show');
+    }
+
+    function closeEditRecDayModal() {
+      editingRecLogId = null;
+      document.getElementById('editRecDayModal').classList.remove('show');
+    }
+
+    function editRecDaySelectAllDone() {
+      students.forEach(s => { editRecDayDraft[s.id] = true; });
+      renderEditRecDayStudents();
+      showMsg('تم تحديد الكل كمسمّعين');
+    }
+
+    function toggleEditRecDayCheck(studentId, checked) {
+      editRecDayDraft[studentId] = Boolean(checked);
+      renderEditRecDayStudents();
+    }
+
+    function setEditRecDayStatus(studentId, isDone) {
+      editRecDayDraft[studentId] = Boolean(isDone);
+      renderEditRecDayStudents();
+    }
+
+    function renderEditRecDayStudents() {
+      const q = (document.getElementById('editRecDaySearchInput').value || '').trim().toLowerCase();
+      const filtered = students.filter(s => matchesStudentSearch(s, q));
+      const box = document.getElementById('editRecDayStudentsList');
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty">لا يوجد طلاب مطابقون للبحث.</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(s => {
+        const isDone = Boolean(editRecDayDraft[s.id]);
+        return `
+          <div class="student-card ${isDone ? 'selected' : ''}">
+            <div class="student-main">
+              <input type="checkbox" class="chk" ${isDone ? 'checked' : ''} onchange="toggleEditRecDayCheck(${s.id}, this.checked)" />
+              <div class="student-info">
+                <div class="student-name-click" onclick="openStudentProfile(${s.id})">${escapeText(s.name)}</div>
+                <div class="student-sub">ولي الأمر: ${escapeText(s.parent)}</div>
+              </div>
+              <span class="badge ${isDone ? 'badge-present' : 'badge-absent'}">${isDone ? 'مسمّع' : 'غير مسمّع'}</span>
+            </div>
+            <div class="student-foot">
+              <span>تعديل حالة اليوم</span>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-green btn-sm" onclick="setEditRecDayStatus(${s.id}, true)">مسمّع</button>
+                <button class="btn btn-red btn-sm" onclick="setEditRecDayStatus(${s.id}, false)">غير مسمّع</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveEditRecDayChanges() {
+      const rec = recitationReviewsLog.find(r => String(r.id) === String(editingRecLogId));
+      if (!rec) return;
+
+      const completedNames = [];
+      const incompleteNames = [];
+
+      students.forEach(s => {
+        if (!s.recitationsStatus) s.recitationsStatus = {};
+        if (!s.recitationHistory) s.recitationHistory = [];
+
+        const isDone = Boolean(editRecDayDraft[s.id]);
+        if (isDone) completedNames.push(s.name);
+        else incompleteNames.push(s.name);
+
+        if (String(rec.recitationId) === String(activeRecitationId) && rec.date === getTodayISO()) {
+          s.recitationsStatus[rec.recitationId] = isDone;
+          recDraftCompleted[s.id] = isDone;
+        }
+
+        const hIdx = s.recitationHistory.findIndex(h => h.date === rec.date && String(h.recitationId) === String(rec.recitationId));
+        const entry = { date: rec.date, dayName: rec.dayName, recitationId: rec.recitationId, recitationName: rec.recitationName, status: isDone ? 'مسمّع' : 'غير مسمّع' };
+        if (hIdx >= 0) s.recitationHistory[hIdx] = entry;
+        else s.recitationHistory.unshift(entry);
+      });
+
+      rec.completedNames = completedNames;
+      rec.incompleteNames = incompleteNames;
+
+      saveData();
+      closeEditRecDayModal();
+      openRecitationLogModal();
+      renderView();
+      showMsg('تم حفظ تعديل يوم التسميع');
+    }
+
+    /* Notebooks Inspection Actions */
+    function selectAllNotebookCompleted() {
+      const nbId = String(activeNotebookId || '');
+      if (!nbId) { showMsg('أضف أو اختر كراساً أولاً'); return; }
+      const targetList = getFilteredStudents();
+      if (!targetList.length) { showMsg('لا يوجد طلاب لتحديدهم'); return; }
+      targetList.forEach(s => { nbDraftCompleted[s.id] = true; });
+      nbHasChanges = true;
+      updateNbSaveBtnVisibility();
+      renderView();
+      showMsg('تم تحديد الكل كمكملين — اضغط حفظ');
+    }
+
+    function toggleNotebookStudentCheck(studentId, checked) {
+      nbDraftCompleted[studentId] = Boolean(checked);
+      nbHasChanges = true;
+      updateNbSaveBtnVisibility();
+      renderView();
+    }
+
+    function setNotebookStudentStatus(studentId, isCompleted) {
+      nbDraftCompleted[studentId] = Boolean(isCompleted);
+      nbHasChanges = true;
+      updateNbSaveBtnVisibility();
+      renderView();
+    }
+
+    function saveNotebookReview() {
+      const nbId = String(activeNotebookId || '');
+      const nbObj = notebooks.find(n => String(n.id) === nbId);
+      if (!nbObj) { showMsg('اختر الكراس أولاً'); return; }
+
+      const today = getTodayISO();
+      const dayName = getArabicDayName(today);
+      const completedNames = [];
+      const incompleteNames = [];
+
+      students.forEach(s => {
+        if (!s.notebooksStatus) s.notebooksStatus = {};
+        if (!s.notebookHistory) s.notebookHistory = [];
+
+        const isComp = Boolean(nbDraftCompleted[s.id]);
+        s.notebooksStatus[nbId] = isComp;
+        if (isComp) completedNames.push(s.name);
+        else incompleteNames.push(s.name);
+
+        const existingIdx = s.notebookHistory.findIndex(h => h.date === today && String(h.notebookId) === nbId);
+        const entry = { date: today, dayName, notebookId: nbId, notebookName: nbObj.name, status: isComp ? 'مكمل' : 'غير مكمل' };
+        if (existingIdx >= 0) s.notebookHistory[existingIdx] = entry;
+        else s.notebookHistory.unshift(entry);
+      });
+
+      const existingReviewIdx = notebookReviewsLog.findIndex(r => r.date === today && String(r.notebookId) === nbId);
+      const reviewRecord = {
+        id: existingReviewIdx >= 0 ? notebookReviewsLog[existingReviewIdx].id : Date.now(),
+        date: today,
+        dayName,
+        notebookId: nbId,
+        notebookName: nbObj.name,
+        completedNames,
+        incompleteNames
+      };
+
+      if (existingReviewIdx >= 0) notebookReviewsLog[existingReviewIdx] = reviewRecord;
+      else notebookReviewsLog.unshift(reviewRecord);
+
+      saveData();
+      nbHasChanges = false;
+      updateNbSaveBtnVisibility();
+      renderView();
+      showMsg(`تم حفظ مراجعة كراسة "${nbObj.name}" ليوم ${getTodayStr()}`);
+    }
+
+    function openNotebookLogModal() {
+      const body = document.getElementById('nbLogModalBody');
+      const selectedNbId = String(activeNotebookId || '');
+      const filteredLogs = selectedNbId
+        ? notebookReviewsLog.filter(r => String(r.notebookId) === selectedNbId)
+        : notebookReviewsLog;
+
+      if (!filteredLogs.length) {
+        body.innerHTML = `<div class="empty">لا توجد مراجعات محفوظة لهذا الكراس بعد. حدّد الطلاب واضغط "حفظ".</div>`;
+      } else {
+        body.innerHTML = filteredLogs.map(r => `
+          <div class="day-log-card">
+            <div class="day-log-head">
+              <span>${escapeText(r.notebookName)} — ${escapeText(r.dayName)} (${escapeText(r.date.replace(/-/g, '/'))})</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="badge badge-present">تمت المراجعة</span>
+                <button class="btn btn-blue btn-sm" onclick="openEditNbDayModal(${r.id})">تعديل</button>
+              </div>
+            </div>
+            <div class="student-sub" style="color: var(--green); margin-top:6px;">
+              <strong>المكملون (${r.completedNames.length}):</strong>
+              ${r.completedNames.length ? escapeText(r.completedNames.join('، ')) : 'لا يوجد'}
+            </div>
+            <div class="absent-names-box">
+              <strong>غير المكملين (${r.incompleteNames.length}):</strong>
+              ${r.incompleteNames.length ? escapeText(r.incompleteNames.join('، ')) : '<span style="color:var(--green);">الكل مكمل</span>'}
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('nbLogModal').classList.add('show');
+    }
+
+    function closeNbLogModal() {
+      document.getElementById('nbLogModal').classList.remove('show');
+    }
+
+    function openEditNbDayModal(logId) {
+      const rec = notebookReviewsLog.find(r => String(r.id) === String(logId));
+      if (!rec) return;
+      editingNbLogId = rec.id;
+
+      const compSet = new Set(Array.isArray(rec.completedNames) ? rec.completedNames : []);
+      const incSet = new Set(Array.isArray(rec.incompleteNames) ? rec.incompleteNames : []);
+
+      editNbDayDraft = {};
+      students.forEach(s => {
+        if (compSet.has(s.name)) editNbDayDraft[s.id] = true;
+        else if (incSet.has(s.name)) editNbDayDraft[s.id] = false;
+        else editNbDayDraft[s.id] = Boolean(s.notebooksStatus && s.notebooksStatus[rec.notebookId]);
+      });
+
+      document.getElementById('editNbDayTitle').textContent = `تعديل: ${rec.notebookName} — ${rec.dayName} (${rec.date.replace(/-/g, '/')})`;
+      document.getElementById('editNbDaySearchInput').value = '';
+      renderEditNbDayStudents();
+      document.getElementById('editNbDayModal').classList.add('show');
+    }
+
+    function closeEditNbDayModal() {
+      editingNbLogId = null;
+      document.getElementById('editNbDayModal').classList.remove('show');
+    }
+
+    function editNbDaySelectAllCompleted() {
+      students.forEach(s => { editNbDayDraft[s.id] = true; });
+      renderEditNbDayStudents();
+      showMsg('تم تحديد الكل كمكملين');
+    }
+
+    function toggleEditNbDayCheck(studentId, checked) {
+      editNbDayDraft[studentId] = Boolean(checked);
+      renderEditNbDayStudents();
+    }
+
+    function setEditNbDayStatus(studentId, isCompleted) {
+      editNbDayDraft[studentId] = Boolean(isCompleted);
+      renderEditNbDayStudents();
+    }
+
+    function renderEditNbDayStudents() {
+      const q = (document.getElementById('editNbDaySearchInput').value || '').trim().toLowerCase();
+      const filtered = students.filter(s => matchesStudentSearch(s, q));
+      const box = document.getElementById('editNbDayStudentsList');
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty">لا يوجد طلاب مطابقون للبحث.</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(s => {
+        const isComp = Boolean(editNbDayDraft[s.id]);
+        return `
+          <div class="student-card ${isComp ? 'selected' : ''}">
+            <div class="student-main">
+              <input type="checkbox" class="chk" ${isComp ? 'checked' : ''} onchange="toggleEditNbDayCheck(${s.id}, this.checked)" />
+              <div class="student-info">
+                <div class="student-name-click" onclick="openStudentProfile(${s.id})">${escapeText(s.name)}</div>
+                <div class="student-sub">ولي الأمر: ${escapeText(s.parent)}</div>
+              </div>
+              <span class="badge ${isComp ? 'badge-present' : 'badge-absent'}">${isComp ? 'مكمل' : 'غير مكمل'}</span>
+            </div>
+            <div class="student-foot">
+              <span>تعديل حالة اليوم</span>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-green btn-sm" onclick="setEditNbDayStatus(${s.id}, true)">مكمل</button>
+                <button class="btn btn-red btn-sm" onclick="setEditNbDayStatus(${s.id}, false)">غير مكمل</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveEditNbDayChanges() {
+      const rec = notebookReviewsLog.find(r => String(r.id) === String(editingNbLogId));
+      if (!rec) return;
+
+      const completedNames = [];
+      const incompleteNames = [];
+
+      students.forEach(s => {
+        if (!s.notebooksStatus) s.notebooksStatus = {};
+        if (!s.notebookHistory) s.notebookHistory = [];
+
+        const isComp = Boolean(editNbDayDraft[s.id]);
+        if (isComp) completedNames.push(s.name);
+        else incompleteNames.push(s.name);
+
+        if (String(rec.notebookId) === String(activeNotebookId) && rec.date === getTodayISO()) {
+          s.notebooksStatus[rec.notebookId] = isComp;
+          nbDraftCompleted[s.id] = isComp;
+        }
+
+        const hIdx = s.notebookHistory.findIndex(h => h.date === rec.date && String(h.notebookId) === String(rec.notebookId));
+        const entry = { date: rec.date, dayName: rec.dayName, notebookId: rec.notebookId, notebookName: rec.notebookName, status: isComp ? 'مكمل' : 'غير مكمل' };
+        if (hIdx >= 0) s.notebookHistory[hIdx] = entry;
+        else s.notebookHistory.unshift(entry);
+      });
+
+      rec.completedNames = completedNames;
+      rec.incompleteNames = incompleteNames;
+
+      saveData();
+      closeEditNbDayModal();
+      openNotebookLogModal();
+      renderView();
+      showMsg('تم حفظ تعديل يوم المراجعة');
+    }
+
+    /* Attendance Actions */
+    function selectAllPresent() {
+      const today = getTodayISO();
+      const eligible = students.filter(s => isStudentEnrolledOnDate(s, today));
+      selectedIds = eligible.map(s => s.id);
+      eligible.forEach(s => { draftStatuses[s.id] = 'حاضر'; });
+      hasManualSelectionOrEdit = true;
+      updateSaveBtnVisibility();
+      renderView();
+      showMsg('تم تحديد الكل كحاضرين — اضغط حفظ');
+    }
+
+    function toggleAttendanceCheck(studentId, checked) {
+      hasManualSelectionOrEdit = true;
+      if (checked) {
+        if (!selectedIds.includes(studentId)) selectedIds.push(studentId);
+        draftStatuses[studentId] = 'حاضر';
+      } else {
+        selectedIds = selectedIds.filter(id => id !== studentId);
+        draftStatuses[studentId] = 'غائب';
+      }
+      updateSaveBtnVisibility();
+      renderView();
+    }
+
+    function setDraftStatus(studentId, status) {
+      hasManualSelectionOrEdit = true;
+      draftStatuses[studentId] = status;
+      if (status === 'حاضر') {
+        if (!selectedIds.includes(studentId)) selectedIds.push(studentId);
+      } else {
+        selectedIds = selectedIds.filter(id => id !== studentId);
+      }
+      updateSaveBtnVisibility();
+      renderView();
+    }
+
+    function saveAttendanceChanges() {
+      const today = getTodayISO();
+      const dayName = getArabicDayName(today);
+      const absentNames = [];
+
+      students.forEach(s => {
+        if (!isStudentEnrolledOnDate(s, today)) return;
+        const finalStatus = draftStatuses[s.id] || 'غائب';
+        s.status = finalStatus;
+        if (finalStatus === 'غائب') absentNames.push(s.name);
+      });
+
+      const existingIdx = workDaysLog.findIndex(item => item.date === today);
+      const dayRecord = { date: today, dayName, type: 'عمل', absentNames };
+
+      if (existingIdx >= 0) workDaysLog[existingIdx] = dayRecord;
+      else workDaysLog.unshift(dayRecord);
+
+      syncUnrecordedDaysAsHoliday();
+      saveData();
+      hasManualSelectionOrEdit = false;
+      updateSaveBtnVisibility();
+      updateTodayAttendanceAlert();
+      renderView();
+      showMsg('تم حفظ حضور وغياب اليوم');
+    }
+
+    function openAttendanceLogModal() {
+      syncUnrecordedDaysAsHoliday();
+      saveData();
+      const body = document.getElementById('logModalBody');
+
+      if (!workDaysLog.length) {
+        body.innerHTML = `<div class="empty">لا توجد أيام مسجلة في سجل العمل بعد.</div>`;
+      } else {
+        body.innerHTML = workDaysLog.map((d, idx) => {
+          const isHoliday = d.type === 'إجازة';
+          const validAbsent = (Array.isArray(d.absentNames) ? d.absentNames : []).filter(nm => {
+            const st = students.find(s => s.name === nm);
+            return !st || isStudentEnrolledOnDate(st, d.date);
+          });
+
+          const absentText = isHoliday
+            ? `<div class="student-sub" style="color:var(--amber); margin-top:6px;">إجازة — لم يتم تسجيل حضور أو غياب في هذا اليوم.</div>`
+            : `<div class="absent-names-box">
+                 <strong>الغائبون في هذا اليوم (${validAbsent.length}):</strong>
+                 ${validAbsent.length ? escapeText(validAbsent.join('، ')) : '<span style="color:var(--green);">لا يوجد غائبون (الكل حاضر)</span>'}
+               </div>`;
+
+          return `
+            <div class="day-log-card">
+              <div class="day-log-head">
+                <span>${escapeText(d.dayName)} — ${escapeText(d.date.replace(/-/g, '/'))}</span>
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <span class="badge ${isHoliday ? 'badge-holiday' : 'badge-present'}">${escapeText(d.type)}</span>
+                  <button class="btn btn-blue btn-sm" onclick="openEditDayModal(${idx})">تعديل</button>
+                  <button class="btn btn-sm" onclick="toggleDayHoliday(${idx})">${isHoliday ? 'يوم عمل' : 'إجازة'}</button>
+                </div>
+              </div>
+              ${absentText}
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('logModal').classList.add('show');
+    }
+
+    function toggleDayHoliday(index) {
+      const rec = workDaysLog[index];
+      if (!rec) return;
+      rec.type = rec.type === 'إجازة' ? 'عمل' : 'إجازة';
+      rec.absentNames = [];
+      saveData();
+      updateTodayAttendanceAlert();
+      openAttendanceLogModal();
+      showMsg('تم تحديث حالة اليوم');
+    }
+
+    function closeLogModal() {
+      document.getElementById('logModal').classList.remove('show');
+    }
+
+    function openEditDayModal(dayIdx) {
+      const rec = workDaysLog[dayIdx];
+      if (!rec) return;
+      editingDayIndex = dayIdx;
+      const absentSet = new Set(Array.isArray(rec.absentNames) ? rec.absentNames : []);
+
+      editDayStatuses = {};
+      editDaySelectedIds = [];
+
+      const enrolledStudents = students.filter(s => isStudentEnrolledOnDate(s, rec.date));
+      const excludedCount = students.length - enrolledStudents.length;
+
+      enrolledStudents.forEach(s => {
+        const isAbsent = absentSet.has(s.name);
+        const st = isAbsent ? 'غائب' : 'حاضر';
+        editDayStatuses[s.id] = st;
+        if (st === 'حاضر') editDaySelectedIds.push(s.id);
+      });
+
+      document.getElementById('editDayTitle').textContent = `صفحة التعديل — ${rec.dayName} (${rec.date.replace(/-/g, '/')})`;
+      document.getElementById('editDaySearchInput').value = '';
+      document.getElementById('editDayEligibilityNote').textContent = excludedCount > 0
+        ? `ملاحظة: تم استبعاد ${excludedCount} طالب لأن تاريخ تسجيلهم لاحق ليوم ${rec.date.replace(/-/g, '/')}.`
+        : `يظهر هنا الطلاب المسجلون حتى تاريخ ${rec.date.replace(/-/g, '/')}.`;
+
+      renderEditDayStudents();
+      document.getElementById('editDayModal').classList.add('show');
+    }
+
+    function closeEditDayModal() {
+      editingDayIndex = null;
+      document.getElementById('editDayModal').classList.remove('show');
+    }
+
+    function editDaySelectAllPresent() {
+      if (editingDayIndex === null || !workDaysLog[editingDayIndex]) return;
+      const rec = workDaysLog[editingDayIndex];
+      const enrolled = students.filter(s => isStudentEnrolledOnDate(s, rec.date));
+      editDaySelectedIds = enrolled.map(s => s.id);
+      enrolled.forEach(s => { editDayStatuses[s.id] = 'حاضر'; });
+      renderEditDayStudents();
+      showMsg('تم تحديد الكل كحاضرين');
+    }
+
+    function toggleEditDayCheck(studentId, checked) {
+      if (checked) {
+        if (!editDaySelectedIds.includes(studentId)) editDaySelectedIds.push(studentId);
+        editDayStatuses[studentId] = 'حاضر';
+      } else {
+        editDaySelectedIds = editDaySelectedIds.filter(id => id !== studentId);
+        editDayStatuses[studentId] = 'غائب';
+      }
+      renderEditDayStudents();
+    }
+
+    function setEditDayStatus(studentId, status) {
+      editDayStatuses[studentId] = status;
+      if (status === 'حاضر') {
+        if (!editDaySelectedIds.includes(studentId)) editDaySelectedIds.push(studentId);
+      } else {
+        editDaySelectedIds = editDaySelectedIds.filter(id => id !== studentId);
+      }
+      renderEditDayStudents();
+    }
+
+    function renderEditDayStudents() {
+      if (editingDayIndex === null || !workDaysLog[editingDayIndex]) return;
+      const rec = workDaysLog[editingDayIndex];
+      const q = (document.getElementById('editDaySearchInput').value || '').trim().toLowerCase();
+      const filtered = students.filter(s => isStudentEnrolledOnDate(s, rec.date) && matchesStudentSearch(s, q));
+      const box = document.getElementById('editDayStudentsList');
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty">لا يوجد طلاب مسجلون في هذا التاريخ مطابقون للبحث.</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(s => {
+        const stVal = editDayStatuses[s.id] || 'غائب';
+        const isChecked = editDaySelectedIds.includes(s.id);
+        const isPresent = stVal === 'حاضر';
+        return `
+          <div class="student-card ${isChecked ? 'selected' : ''}">
+            <div class="student-main">
+              <input type="checkbox" class="chk" ${isChecked ? 'checked' : ''} onchange="toggleEditDayCheck(${s.id}, this.checked)" />
+              <div class="student-info">
+                <div class="student-name-click" onclick="openStudentProfile(${s.id})">${escapeText(s.name)}</div>
+                <div class="student-sub">ولي الأمر: ${escapeText(s.parent)} • التسجيل: ${escapeText(s.regDate || '-')}</div>
+              </div>
+              <span class="badge ${isPresent ? 'badge-present' : 'badge-absent'}">${escapeText(stVal)}</span>
+            </div>
+            <div class="student-foot">
+              <span>تغيير الحالة</span>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-green btn-sm" onclick="setEditDayStatus(${s.id}, 'حاضر')">حاضر</button>
+                <button class="btn btn-red btn-sm" onclick="setEditDayStatus(${s.id}, 'غائب')">غائب</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveEditDayChanges() {
+      if (editingDayIndex === null || !workDaysLog[editingDayIndex]) return;
+      const rec = workDaysLog[editingDayIndex];
+      const absentNames = [];
+
+      students.forEach(s => {
+        if (!isStudentEnrolledOnDate(s, rec.date)) return;
+        const finalStatus = editDayStatuses[s.id] || 'غائب';
+        if (finalStatus === 'غائب') absentNames.push(s.name);
+        if (rec.date === getTodayISO()) s.status = finalStatus;
+      });
+
+      rec.type = 'عمل';
+      rec.absentNames = absentNames;
+
+      saveData();
+      closeEditDayModal();
+      updateTodayAttendanceAlert();
+      openAttendanceLogModal();
+      if (currentTab === 'الغياب') initDraftAttendance();
+      renderView();
+      showMsg('تم حفظ تعديلات اليوم');
+    }
+
+    /* Add Student Modal */
+    function openAddModal() {
+      document.getElementById('mName').value = document.getElementById('inpName').value.trim();
+      document.getElementById('mParent').value = document.getElementById('inpParent').value.trim();
+      document.getElementById('mPhone').value = document.getElementById('inpPhone').value.trim();
+      document.getElementById('mBackupPhone').value = '';
+      document.getElementById('mRegDate').value = getTodayISO();
+      document.getElementById('addModal').classList.add('show');
+      setTimeout(() => document.getElementById('mName').focus(), 30);
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').classList.remove('show');
+    }
+
+    function submitNewStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('mName').value.trim();
+      if (!name) return;
+
+      const regIso = normalizeISO(document.getElementById('mRegDate').value || getTodayISO());
+      const newStudent = {
+        id: Date.now(),
+        name,
+        parent: document.getElementById('mParent').value.trim() || '-',
+        phone: document.getElementById('mPhone').value.trim() || '-',
+        backupPhone: document.getElementById('mBackupPhone').value.trim() || '-',
+        regDate: regIso.replace(/-/g, '/'),
+        status: 'حاضر',
+        notebooksStatus: {},
+        notebookHistory: [],
+        recitationsStatus: {},
+        recitationHistory: [],
+        examScores: {}
+      };
+
+      students.unshift(newStudent);
+      if (isStudentEnrolledOnDate(newStudent, getTodayISO())) {
+        draftStatuses[newStudent.id] = 'حاضر';
+        selectedIds.unshift(newStudent.id);
+      }
+      if (activeNotebookId) nbDraftCompleted[newStudent.id] = false;
+      if (activeRecitationId) recDraftCompleted[newStudent.id] = false;
+
+      saveData();
+      closeAddModal();
+      renderView();
+      if (editingDayIndex !== null) renderEditDayStudents();
+      showMsg('تمت إضافة الطالب فوراً');
+    }
+
+    function setSingleStatus(id, status) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.status = status;
+      draftStatuses[id] = status;
+      saveData();
+      renderView();
+      showMsg(`تم تسجيل (${status}) لـ ${st.name}`);
+    }
+
+    function deleteStudent(id) {
+      const st = students.find(s => s.id === id);
+      askDeleteConfirm(st ? st.name : 'الطالب', () => {
+        students = students.filter(s => s.id !== id);
+        selectedIds = selectedIds.filter(x => x !== id);
+        delete draftStatuses[id];
+        delete nbDraftCompleted[id];
+        delete recDraftCompleted[id];
+        delete editDayStatuses[id];
+        editDaySelectedIds = editDaySelectedIds.filter(x => x !== id);
+        saveData();
+        renderView();
+        if (editingDayIndex !== null) renderEditDayStudents();
+        showMsg('تم حذف الطالب');
+      });
+    }
+
+    function escapeText(t) {
+      return String(t || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderView() {
+      const today = getTodayISO();
+      document.getElementById('todayLabel').textContent = `${getTodayStr()} • ${getArabicDayName(today)}`;
+      updateTodayAttendanceAlert();
+      syncCustomSelectLabels();
+
+      const box = document.getElementById('mainList');
+
+      if (currentTab === 'الدروس') {
+        const q = (document.getElementById('lessonSearchInput').value || '').trim().toLowerCase();
+        const filteredLessons = lessonsLog.filter(l => !q ||
+          (l.dayText || '').toLowerCase().includes(q) ||
+          (l.taughtText || '').toLowerCase().includes(q)
+        );
+        if (!filteredLessons.length) {
+          box.innerHTML = `<div class="empty">${q ? 'لا توجد نتائج مطابقة لبحثك.' : 'لا توجد دروس مسجلة بعد. اضغط "+" لإضافة درس.'}</div>`;
+          return;
+        }
+        box.innerHTML = filteredLessons.map(l => `
+          <div class="lesson-card">
+            <div class="lesson-day-line">يوم : ${escapeText(l.dayText)}</div>
+            <div class="lesson-taught-line">تم تدريس : ${escapeText(l.taughtText)}</div>
+            <div class="lesson-foot">
+              <button class="btn btn-blue btn-sm" onclick="onLessonPlusClick(${l.id})">تعديل</button>
+              <button class="btn btn-red btn-sm" onclick="deleteLesson(${l.id})">حذف</button>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (currentTab === 'النتائج') {
+        updateExamAchievementSummary();
+        const exId = String(activeExamId || '');
+        const exObj = examsList.find(ex => String(ex.id) === exId);
+        if (!exObj) {
+          box.innerHTML = `<div class="empty">لا توجد امتحانات أو اختبارات بعد. افتح القائمة ☰ وعدّل الصف لإضافة اختبار أو امتحان.</div>`;
+          return;
+        }
+        if (!students.length) {
+          box.innerHTML = `<div class="empty">لا يوجد طلاب في الصف بعد.</div>`;
+          return;
+        }
+        const list = getFilteredStudents();
+        if (!list.length) {
+          box.innerHTML = `<div class="empty">لا يوجد طلاب مطابقون للبحث أو الفلتر الحالي.</div>`;
+          return;
+        }
+        box.innerHTML = list.map(s => {
+          const sc = getStudentExamScore(s, exId);
+          const hasScore = sc !== null;
+          const isUnlocked = isResultRowUnlocked(exId, s.id, hasScore);
+          const phonePart = s.phone && s.phone !== '-' ? `الهاتف: ${escapeText(s.phone)}` : '';
+          const backupPart = s.backupPhone && s.backupPhone !== '-' ? ` • احتياطي: ${escapeText(s.backupPhone)}` : '';
+
+          const actionBtnHtml = !hasScore
+            ? `<button type="button" class="btn btn-blue btn-sm" onclick="saveStudentExamScore(${s.id}, document.getElementById('examScoreInp_${s.id}').value)">حفظ</button>`
+            : (isUnlocked
+                ? `<button type="button" class="btn btn-green btn-sm" onclick="saveStudentExamScore(${s.id}, document.getElementById('examScoreInp_${s.id}').value)">حفظ</button>`
+                : `<button type="button" class="btn btn-blue btn-sm" onclick="unlockResultRowForEdit('${escapeText(exId)}', ${s.id})">تعديل</button>`);
+
+          return `
+            <div class="student-card ${hasScore ? 'selected' : ''}">
+              <div class="student-main">
+                <div class="student-info">
+                  <div class="student-name-click" onclick="openStudentProfile(${s.id})">${escapeText(s.name)}</div>
+                  <div class="student-sub">${phonePart}${backupPart}</div>
+                </div>
+                <span class="badge ${hasScore ? 'badge-present' : 'badge-absent'}">${hasScore ? `درجة: ${sc}` : 'لم تُضف درجته'}</span>
+              </div>
+              <div class="student-foot">
+                <span>${escapeText(exObj.kind)}: <strong>${escapeText(exObj.name)}</strong></span>
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <input type="number" step="any" class="score-inline-input" id="examScoreInp_${s.id}" value="${hasScore ? sc : ''}" placeholder="الدرجة" ${isUnlocked ? '' : 'disabled'} />
+                  ${actionBtnHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const list = getFilteredStudents();
+
+      if (currentTab === 'التسميع') {
+        document.getElementById('stat1Title').textContent = 'المعروضون';
+        document.getElementById('stat2Title').textContent = 'غير المسمّعين';
+        document.getElementById('stat3Title').textContent = 'المسمّعين';
+
+        const recId = String(activeRecitationId || '');
+        const doneTotal = recId ? students.filter(s => Boolean(recDraftCompleted[s.id])).length : 0;
+        const notDoneTotal = recId ? students.length - doneTotal : 0;
+
+        document.getElementById('shownCount').textContent = list.length;
+        document.getElementById('absentCount').textContent = notDoneTotal;
+        document.getElementById('presentCount').textContent = doneTotal;
+
+        const recObj = recitationItems.find(r => String(r.id) === recId);
+        document.getElementById('recReviewSummary').textContent = recObj
+          ? `بند التسميع: ${recObj.name} • مسمّع: ${doneTotal} • غير مسمّع: ${notDoneTotal}`
+          : `لم يتم إضافة بنود تسميع بعد. اضغط ☰ لإضافتها.`;
+
+        if (!recObj) {
+          box.innerHTML = `<div class="empty">لا توجد بنود تسميع في ${escapeText(className || 'هذا الصف')}. اضغط ☰ لإضافة بنود التسميع.</div>`;
+          return;
+        }
+        if (!students.length) {
+          box.innerHTML = `<div class="empty">لا يوجد طلاب في الصف بعد.</div>`;
+          return;
+        }
+        if (!list.length) {
+          box.innerHTML = `<div class="empty">لا يوجد طلاب مطابقون للفلتر أو البحث الحالي.</div>`;
+          return;
+        }
+
+        box.innerHTML = list.map(s => {
+          const isDone = Boolean(recDraftCompleted[s.id]);
+          const studentRecLogs = Array.isArray(s.recitationHistory)
+            ? s.recitationHistory.filter(h => String(h.recitationId) === recId)
+            : [];
+          const lastLogText = studentRecLogs.length
+            ? `آخر تسميع: ${escapeText(studentRecLogs[0].date.replace(/-/g, '/'))} (${escapeText(studentRecLogs[0].status)}) • إجمالي: ${studentRecLogs.length}`
+            : `لم يُسجّل له تسميع سابق في هذا البند`;
+
+          return `
+            <div class="student-card ${isDone ? 'selected' : ''}">
+              <div class="student-main">
+                <input type="checkbox" class="chk" ${isDone ? 'checked' : ''} onchange="toggleRecitationStudentCheck(${s.id}, this.checked)" />
+                <div class="student-info">
+                  <div class="student-name-click" onclick="openStudentProfile(${s.id})">${escapeText(s.name)}</div>
+                  <div class="student-sub">التسميع: ${escapeText(recObj.name)}</div>
+                </div>
+                <span class="badge ${isDone ? 'badge-present' : 'badge-absent'}">${isDone ? 'مسمّع' : 'غير مسمّع'}</span>
+              </div>
+              <div class="student-history-line">${lastLogText}</div>
+              <div class="student-foot">
+                <span>تحديد حالة التسميع</span>
+                <div style="display:flex; gap:5px;">
+                  <button class="btn btn-green btn-sm" onclick="setRecitationStudentStatus(${s.id}, true)">مسمّع</button>
+                  <button class="btn btn-red btn-sm" onclick="setRecitationStudentStatus(${s.id}, false)">غير مسمّع</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (currentTab === 'الكراسات') {
+        document.getElementById('stat1Title').textContent = 'المعروضون';
+        document.getElementById('stat2Title').textContent = 'غير المكملين';
+        document.getElementById('stat3Title').textContent = 'المكملين';
+
+        const nbId = String(activeNotebookId || '');
+        const completedTotal = nbId ? students.filter(s => Boolean(nbDraftCompleted[s.id])).length : 0;
+        const incompleteTotal = nbId ? students.length - completedTotal : 0;
+
+        document.getElementById('shownCount').textContent = list.length;
+        document.getElementById('absentCount').textContent = incompleteTotal;
+        document.getElementById('presentCount').textContent = completedTotal;
+
+        const nbObj = notebooks.find(n => String(n.id) === nbId);
+        document.getElementById('nbReviewSummary').textContent = nbObj
+          ? `الكراس: ${nbObj.name} • مكمل: ${completedTotal} • غير مكمل: ${incompleteTotal}`
+          : `لم يتم إضافة كراسات بعد. اضغط ☰ لإضافة كراسات.`;
+
+        if (!nbObj) {
+          box.innerHTML = `<div class="empty">لا توجد كراسات في ${escapeText(className || 'هذا الصف')}. اضغط ☰ لإضافة كراسة.</div>`;
+          return;
+        }
+        if (!students.length) {
+          box.innerHTML = `<div class="empty">لا يوجد طلاب في الصف بعد.</div>`;
+          return;
+        }
+        if (!list.length) {
+          box.innerHTML = `<div class="empty">لا يوجد طلاب مطابقون للفلتر أو البحث الحالي.</div>`;
+          return;
+        }
+
+        box.innerHTML = list.map(s => {
+          const isComp = Boolean(nbDraftCompleted[s.id]);
+          const studentNbLogs = Array.isArray(s.notebookHistory)
+            ? s.notebookHistory.filter(h => String(h.notebookId) === nbId)
+            : [];
+          const lastLogText = studentNbLogs.length
+            ? `آخر مراجعة: ${escapeText(studentNbLogs[0].date.replace(/-/g, '/'))} (${escapeText(studentNbLogs[0].status)}) • إجمالي: ${studentNbLogs.length}`
+            : `لم يُسجّل له مراجعة سابقة في هذا الكراس`;
+
+          return `
+            <div class="student-card ${isComp ? 'selected' : ''}">
+              <div class="student-main">
+                <input type="checkbox" class="chk" ${isComp ? 'checked' : ''} onchange="toggleNotebookStudentCheck(${s.id}, this.checked)" />
+                <div class="student-info">
+                  <div class="student-name-click" onclick="openStudentProfile(${s.id})">${escapeText(s.name)}</div>
+                  <div class="student-sub">الكراس: ${escapeText(nbObj.name)}</div>
+                </div>
+                <span class="badge ${isComp ? 'badge-present' : 'badge-absent'}">${isComp ? 'مكمل' : 'غير مكمل'}</span>
+              </div>
+              <div class="student-history-line">${lastLogText}</div>
+              <div class="student-foot">
+                <span>تحديد حالة الكراس</span>
+                <div style="display:flex; gap:5px;">
+                  <button class="btn btn-green btn-sm" onclick="setNotebookStudentStatus(${s.id}, true)">مكمل</button>
+                  <button class="btn btn-red btn-sm" onclick="setNotebookStudentStatus(${s.id}, false)">غير مكمل</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      document.getElementById('stat1Title').textContent = 'عدد الطلاب المعروضين';
+      document.getElementById('stat2Title').textContent = 'الغياب';
+      document.getElementById('stat3Title').textContent = 'الحضور';
+
+      document.getElementById('shownCount').textContent = list.length;
+
+      const sourceList = currentTab === 'الغياب'
+        ? students.filter(s => isStudentEnrolledOnDate(s, today)).map(s => ({ ...s, status: draftStatuses[s.id] || s.status }))
+        : students;
+
+      document.getElementById('absentCount').textContent = sourceList.filter(s => s.status === 'غائب').length;
+      document.getElementById('presentCount').textContent = sourceList.filter(s => s.status === 'حاضر').length;
+
+      if (currentTab === 'الغياب') {
+        if (!list.length) {
+          box.innerHTML = `<div class="empty">لا يوجد طلاب مطابقون للبحث.</div>`;
+          return;
+        }
+        box.innerHTML = list.map(s => {
+          const stVal = draftStatuses[s.id] || s.status || 'غائب';
+          const isChecked = selectedIds.includes(s.id);
+          const isPresent = stVal === 'حاضر';
+          return `
+            <div class="student-card ${isChecked ? 'selected' : ''}">
+              <div class="student-main">
+                <input type="checkbox" class="chk" ${isChecked ? 'checked' : ''} onchange="toggleAttendanceCheck(${s.id}, this.checked)" />
+                <div class="student-info">
+                  <div class="student-name-click" onclick="openStudentProfile(${s.id})">${escapeText(s.name)}</div>
+                  <div class="student-sub">ولي الأمر: ${escapeText(s.parent)} • الهاتف: ${escapeText(s.phone)}</div>
+                </div>
+                <span class="badge ${isPresent ? 'badge-present' : 'badge-absent'}">${escapeText(stVal)}</span>
+              </div>
+              <div class="student-foot">
+                <span>الحالة المسودة قبل الحفظ</span>
+                <div style="display:flex; gap:5px;">
+                  <button class="btn btn-green btn-sm" onclick="setDraftStatus(${s.id}, 'حاضر')">حاضر</button>
+                  <button class="btn btn-red btn-sm" onclick="setDraftStatus(${s.id}, 'غائب')">غائب</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">لا يوجد طلاب في ${escapeText(className || 'الصف')} بعد. اضغط "+ إضافة طالب" للبدء.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(s => {
+        const isPresent = s.status === 'حاضر';
+        const backupPart = s.backupPhone && s.backupPhone !== '-' ? ` • احتياطي: ${escapeText(s.backupPhone)}` : '';
+        return `
+          <div class="student-card">
+            <div class="student-main">
+              <div class="student-info">
+                <div class="student-name-click" onclick="openStudentProfile(${s.id})">${escapeText(s.name)}</div>
+                <div class="student-sub">ولي الأمر: ${escapeText(s.parent)} • الهاتف: ${escapeText(s.phone)}${backupPart}</div>
+                <div class="student-sub">يوم التسجيل: ${escapeText(s.regDate || getTodayStr())}</div>
+              </div>
+              <span class="badge ${isPresent ? 'badge-present' : 'badge-absent'}">${escapeText(s.status)}</span>
+            </div>
+            <div class="student-foot">
+              <span>إدارة الطالب</span>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-green btn-sm" onclick="setSingleStatus(${s.id}, 'حاضر')">حاضر</button>
+                <button class="btn btn-red btn-sm" onclick="setSingleStatus(${s.id}, 'غائب')">غائب</button>
+                <button class="btn btn-sm" onclick="deleteStudent(${s.id})">حذف</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    (function boot() {
+      const saved = readPersistedPayload();
+      if (saved && saved.isInitialized) {
+        appTheme = saved.appTheme === 'dark' ? 'dark' : 'light';
+        document.body.classList.toggle('dark-theme', appTheme === 'dark');
+        isInitialized = true;
+        className = saved.className || '';
+        schoolStartDate = saved.schoolStartDate || getTodayISO();
+        notebooks = Array.isArray(saved.notebooks) ? saved.notebooks : [];
+        recitationItems = Array.isArray(saved.recitationItems) ? saved.recitationItems : [];
+        examsList = Array.isArray(saved.examsList) ? saved.examsList : [];
+        students = Array.isArray(saved.students) ? saved.students : [];
+        workDaysLog = Array.isArray(saved.workDaysLog) ? saved.workDaysLog : [];
+        notebookReviewsLog = Array.isArray(saved.notebookReviewsLog) ? saved.notebookReviewsLog : [];
+        recitationReviewsLog = Array.isArray(saved.recitationReviewsLog) ? saved.recitationReviewsLog : [];
+        lessonsLog = Array.isArray(saved.lessonsLog) ? saved.lessonsLog : [];
+
+        activeNotebookId = notebooks.length ? String(notebooks[0].id) : '';
+        activeRecitationId = recitationItems.length ? String(recitationItems[0].id) : '';
+        activeExamId = examsList.length ? String(examsList[0].id) : '';
+        syncCustomSelectLabels();
+        syncUnrecordedDaysAsHoliday();
+        saveData();
+
+        document.getElementById('setupScreen').style.display = 'none';
+        document.getElementById('appShell').style.display = 'block';
+        syncFilterButtons();
+        selectTab('الطلاب');
+      } else {
+        openSetupScreen(false);
+      }
+    })();
+  </script>
+</body>
+</html>
